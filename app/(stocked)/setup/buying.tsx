@@ -6,13 +6,13 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Radio } from '@/components/Radio';
-import { SetupScreen, SetupTitle, setupBox, setupText } from '@/components/SetupScreen';
+import { SetupScreen, SetupTitle, setupBox } from '@/components/SetupScreen';
 import { roommates, type BuyMode, type RoommateId } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, layout, radius, sizes, space, type } from '@/theme/tokens';
 
-const ROW = 52;
-const GAP = 10;
+const ROW = sizes.buttonHeight.lg; // rotation row height
+const GAP = layout.listGap;
 
 const modes: { id: BuyMode; label: string; icon: IconName }[] = [
   { id: 'turns', label: 'Take turns', icon: 'turns' },
@@ -37,13 +37,13 @@ export default function Buying() {
       scroll={false}
       footer={
         <>
-          <Text style={[setupText.small, styles.footNote]}>You can change this anytime.</Text>
+          <Text style={type.caption}>You can change this anytime.</Text>
           <Button label="Next" onPress={() => router.push('/setup/done')} />
         </>
       }
     >
-      <SetupTitle style={styles.title}>How will you buy?</SetupTitle>
-      <Text style={[setupText.small, styles.sub]}>Pick how your household shares purchases.</Text>
+      <SetupTitle>How will you buy?</SetupTitle>
+      <Text style={type.caption}>Pick how your household shares purchases.</Text>
 
       {modes.map((m) => {
         const on = buyMode === m.id;
@@ -53,10 +53,10 @@ export default function Buying() {
             onPress={() => setBuyMode(m.id)}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
-            style={[styles.option, on && styles.optionOn]}
+            style={({ pressed }) => [setupBox.row, styles.option, on && setupBox.selected, pressed && !on && styles.pressed]}
           >
-            <Icon name={m.icon} size={24} />
-            <Text style={styles.optionText}>{m.label}</Text>
+            <Icon name={m.icon} size={sizes.icon.lg} color={on ? colors.primary : colors.textMuted} />
+            <Text style={[type.headline, styles.flex]}>{m.label}</Text>
             <Radio on={on} />
           </Pressable>
         );
@@ -66,8 +66,8 @@ export default function Buying() {
 
       {buyMode === 'turns' ? (
         <>
-          <Text style={styles.sub2}>Set the rotation order</Text>
-          <Text style={[setupText.small, styles.subTight]}>Drag to rearrange who buys first.</Text>
+          <Text style={type.headline}>Set the rotation order</Text>
+          <Text style={type.caption}>Drag to rearrange who buys first.</Text>
           <View style={styles.list}>
             {rotation.map((id, i) => (
               <RotationRow key={id} id={id} index={i} count={rotation.length} onMove={move} />
@@ -76,8 +76,8 @@ export default function Buying() {
         </>
       ) : (
         <>
-          <Text style={styles.sub2}>Who will buy?</Text>
-          <Text style={[setupText.small, styles.subTight]}>Choose your household's designated buyer.</Text>
+          <Text style={type.headline}>Who will buy?</Text>
+          <Text style={type.caption}>Choose your household's designated buyer.</Text>
           <View style={styles.list}>
             {rotation.map((id) => {
               const on = oneBuyer === id;
@@ -87,10 +87,10 @@ export default function Buying() {
                   onPress={() => setOneBuyer(id)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
-                  style={[setupBox.row, styles.row, on && styles.rowOn]}
+                  style={({ pressed }) => [setupBox.row, styles.row, on && setupBox.selected, pressed && !on && styles.pressed]}
                 >
                   <Avatar person={id} />
-                  <Text style={[styles.rowName, on && styles.rowNameOn]}>{roommates[id].name}</Text>
+                  <Text style={[on ? type.bodyStrong : type.body, styles.flex]}>{roommates[id].name}</Text>
                   <Radio on={on} />
                 </Pressable>
               );
@@ -130,19 +130,20 @@ function RotationRow({ id, index, count, onMove }: RowProps) {
       style={[
         setupBox.row,
         styles.row,
-        dragging && styles.rowDragging,
+        dragging && setupBox.selected,
         { transform: [{ translateY: dy }], zIndex: dragging ? 1 : 0 },
       ]}
     >
-      <Text style={styles.num}>{index + 1}</Text>
-      <Avatar person={id} size="sm" />
-      <View style={styles.rowNameWrap}>
-        <Text style={styles.rowName}>{roommates[id].name}</Text>
-        {index === 0 && <Text style={setupText.small}>Goes first</Text>}
+      <Text style={[type.label, styles.num]}>{index + 1}</Text>
+      {/* First in line gets the "whose turn" ring (§7.5) */}
+      <Avatar person={id} size="sm" ring={index === 0} />
+      <View style={styles.flex}>
+        <Text style={type.body}>{roommates[id].name}</Text>
+        {index === 0 && <Text style={type.caption}>Goes first</Text>}
       </View>
       <GestureDetector gesture={pan}>
         <View style={styles.handle} accessibilityLabel={`Drag to move ${roommates[id].name}`}>
-          <Icon name="drag" size={18} color={colors.muted} />
+          <Icon name="drag" size={sizes.icon.sm + space['2xs']} color={colors.textMuted} />
         </View>
       </GestureDetector>
     </View>
@@ -150,32 +151,30 @@ function RotationRow({ id, index, count, onMove }: RowProps) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 25 },
-  sub: { marginTop: -4, marginBottom: 2 },
+  flex: { flex: 1 },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 21.5,
-    paddingHorizontal: 14.5,
-    borderRadius: radius.lg,
-    borderWidth: 3,
-    borderColor: colors.surface,
-    backgroundColor: colors.surface,
+    gap: space.md,
+    paddingVertical: space.xl,
+    paddingHorizontal: layout.cardPadding,
   },
-  optionOn: { borderColor: colors.primary },
-  optionText: { flex: 1, color: colors.ink, fontSize: 19, fontWeight: '700' },
-  hr: { height: 1.5, backgroundColor: colors.surface, marginVertical: spacing.xs },
-  sub2: { color: colors.ink, fontSize: 17, fontWeight: '800' },
-  subTight: { marginTop: -6 },
+  pressed: { backgroundColor: colors.surfacePressed },
+  hr: { height: 1, backgroundColor: colors.border, marginVertical: space.xs },
   list: { gap: GAP },
-  row: { minHeight: ROW, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md },
-  rowOn: { borderColor: colors.primary, borderWidth: 3 },
-  rowDragging: { borderColor: colors.primary },
-  num: { width: 14, color: colors.ink, fontWeight: '700' },
-  rowNameWrap: { flex: 1 },
-  rowName: { flex: 1, color: colors.ink, fontSize: 15 },
-  rowNameOn: { fontWeight: '700' },
-  handle: { paddingVertical: 12, paddingLeft: 12 },
-  footNote: { fontSize: 12 },
+  row: {
+    minHeight: ROW,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
+  },
+  num: { width: space.lg, textAlign: 'center' },
+  handle: {
+    width: layout.hitTarget,
+    height: layout.hitTarget,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
 });

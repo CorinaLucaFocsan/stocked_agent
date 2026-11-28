@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarStack } from '@/components/Avatar';
+import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { ItemCard } from '@/components/ItemCard';
 import { ProgressBar } from '@/components/ProgressBar';
 import {
   currentUser,
@@ -16,7 +18,10 @@ import {
   upcoming,
 } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, imageTile, layout, radius, sizes, space, stock, stockLevel, type } from '@/theme/tokens';
+
+const NAME_COL = imageTile.lg - space.xs; // fairness name column
+const AMOUNT_COL = imageTile.sm; // fairness amount column
 
 // D1: shared dashboard
 export default function Dashboard() {
@@ -26,80 +31,81 @@ export default function Dashboard() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={[type.largeTitle, styles.flex]} numberOfLines={1} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
           {householdName}
         </Text>
         <View style={styles.headerRight}>
           <AvatarStack people={roommateOrder} size="sm" />
           {/* Not wired in the prototype */}
-          <View accessibilityLabel="Settings">
-            <Icon name="settings" size={24} />
+          <View accessibilityLabel="Settings" style={styles.settings}>
+            <Icon name="settings" size={sizes.icon.lg} color={colors.textMuted} />
           </View>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.section}>Coming up next</Text>
-        {upcoming.map((s, i) => {
-          const content = (
-            <>
-              <View style={styles.nextTop}>
-                <Text style={styles.nextName}>{items[s.itemId].name}</Text>
-                <Text style={styles.small}>~ {s.runsOutDate}</Text>
-              </View>
-              <ProgressBar value={s.level} height={8} />
-              <Text style={styles.small}>{roommates[s.nextBuyer].name}'s turn</Text>
-            </>
-          );
-          const style = [styles.next, i === 0 && styles.nextFirst];
-          // Only items with a detail screen (toilet paper) open D2
-          return s.detail ? (
-            <Pressable
-              key={s.itemId}
-              onPress={() => router.push(`/supply/${s.itemId}`)}
-              accessibilityRole="button"
-              style={({ pressed }) => [style, pressed && styles.pressed]}
-            >
-              {content}
-            </Pressable>
-          ) : (
-            <View key={s.itemId} style={style}>
-              {content}
-            </View>
-          );
-        })}
-
-        <Text style={styles.section}>Fairness, this semester</Text>
-        {fairness.map((f) => (
-          <View key={f.id} style={styles.fair}>
-            <Text style={[styles.fairName, f.id === currentUser && styles.bold]}>{roommates[f.id].name}</Text>
-            <View style={styles.fairBar}>
-              <ProgressBar value={f.spent / fairnessScale} color={colors.neutral} trackColor={colors.surface} height={12} />
-            </View>
-            <Text style={styles.fairAmount}>{formatPrice(f.spent)}</Text>
-          </View>
-        ))}
-
-        <View style={styles.sectionRow}>
-          <Text style={styles.section}>Recently purchased</Text>
-          {/* Not wired in the prototype */}
-          <Text style={styles.seeAll}>See all</Text>
+        <View style={styles.section}>
+          <Text style={type.headline} accessibilityRole="header">
+            Coming up next
+          </Text>
+          {upcoming.map((s) => {
+            const name = items[s.itemId].name;
+            return (
+              <ItemCard
+                key={s.itemId}
+                name={name}
+                caption={`${roommates[s.nextBuyer].name}'s turn`}
+                fraction={s.level}
+                meterLabel={`${name}, ${stock[stockLevel(s.level)].label.toLowerCase()}, runs out around ${s.runsOutDate}`}
+                trailing={{ value: `~ ${s.runsOutDate}` }}
+                // Only items with a detail screen (toilet paper) open D2
+                onPress={s.detail ? () => router.push(`/supply/${s.itemId}`) : undefined}
+              />
+            );
+          })}
         </View>
-        <View>
-          {recent.map((p, i) => (
-            <View key={`${p.itemId}-${p.date}`} style={[styles.rec, i < recent.length - 1 && styles.recBorder]}>
-              <View style={styles.image}>
-                <Icon name={p.itemId} size={24} color={colors.muted} />
+
+        <View style={styles.section}>
+          <Text style={type.headline} accessibilityRole="header">
+            Fairness, this semester
+          </Text>
+          {fairness.map((f) => (
+            <View key={f.id} style={styles.fair}>
+              <Text style={[f.id === currentUser ? type.bodyStrong : type.body, styles.fairName]}>
+                {roommates[f.id].name}
+              </Text>
+              <View style={styles.flex}>
+                <ProgressBar value={f.spent / fairnessScale} label={`${roommates[f.id].name} spent ${formatPrice(f.spent)}`} />
               </View>
-              <View style={styles.recName}>
-                <Text style={styles.recTitle}>{p.product}</Text>
-                <Text style={styles.recMeta}>
-                  {roommates[p.by].name} · {p.label} · {p.channel}
-                </Text>
-              </View>
-              <Text style={styles.recPrice}>{formatPrice(p.price)}</Text>
+              <Text style={[type.label, styles.fairAmount]}>{formatPrice(f.spent)}</Text>
             </View>
           ))}
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionRow}>
+            <Text style={type.headline} accessibilityRole="header">
+              Recently purchased
+            </Text>
+            {/* Not wired in the prototype */}
+            <Button label="See all" variant="ghost" size="sm" />
+          </View>
+          <View>
+            {recent.map((p, i) => (
+              <View key={`${p.itemId}-${p.date}`} style={[styles.rec, i < recent.length - 1 && styles.recBorder]}>
+                <View style={styles.image}>
+                  <Icon name={p.itemId} size={sizes.icon.lg} color={colors.textMuted} />
+                </View>
+                <View style={styles.flex}>
+                  <Text style={type.bodyStrong}>{p.product}</Text>
+                  <Text style={type.caption}>
+                    {roommates[p.by].name} · {p.label} · {p.channel}
+                  </Text>
+                </View>
+                <Text style={[type.label, styles.tabular]}>{formatPrice(p.price)}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -107,50 +113,37 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  flex: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl - 4,
-    paddingTop: 10,
+    gap: space.md,
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space.sm,
   },
-  title: { flexShrink: 1, color: colors.ink, fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  body: { paddingHorizontal: spacing.xl - 4, paddingTop: spacing.lg, paddingBottom: spacing.xl, gap: 14 },
-  section: { color: colors.ink, fontSize: 15, fontWeight: '800', marginTop: 6 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  seeAll: { color: colors.ink, fontSize: 12, fontWeight: '700', textDecorationLine: 'underline' },
-  next: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 2.5,
-    borderColor: colors.surface,
-    padding: 14,
-    gap: 6,
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  settings: { width: layout.hitTarget, height: layout.hitTarget, alignItems: 'center', justifyContent: 'center' },
+  body: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space.lg,
+    paddingBottom: space['2xl'],
+    gap: layout.sectionGap,
   },
-  nextFirst: { borderColor: colors.primary },
-  nextTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
-  nextName: { color: colors.ink, fontSize: 15, fontWeight: '700' },
-  small: { color: colors.muted, fontSize: 13 },
-  fair: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 3 },
-  fairName: { width: 58, color: colors.ink, fontSize: 15 },
-  bold: { fontWeight: '800' },
-  fairBar: { flex: 1 },
-  fairAmount: { width: 38, color: colors.ink, fontSize: 15, fontWeight: '700', textAlign: 'right' },
-  rec: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: spacing.md },
-  recBorder: { borderBottomWidth: 1.5, borderBottomColor: colors.surface },
+  section: { gap: layout.listGap },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  fair: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
+  fairName: { width: NAME_COL },
+  fairAmount: { width: AMOUNT_COL, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  tabular: { fontVariant: ['tabular-nums'] },
+  rec: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  recBorder: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   image: {
-    width: 42,
-    height: 42,
+    width: imageTile.sm,
+    height: imageTile.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  recName: { flex: 1 },
-  recTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  recMeta: { color: colors.muted, fontSize: 12 },
-  recPrice: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  pressed: { opacity: 0.8 },
 });

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottleGauge } from '@/components/Bottle';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { NameChip } from '@/components/NameChip';
 import { Radio } from '@/components/Radio';
-import { SetupScreen, setupBox, setupText } from '@/components/SetupScreen';
+import { SetupScreen } from '@/components/SetupScreen';
+import { TextField } from '@/components/TextField';
 import { roommateOrder, searchCatalog, type Level, type RoommateId } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, imageTile, layout, radius, sizes, space, type } from '@/theme/tokens';
 
 // S2b: Add an item
 export default function AddItem() {
@@ -35,22 +36,17 @@ export default function AddItem() {
       scroll={false}
       footer={<Button label="Add to cupboard" onPress={add} disabled={!selected} />}
     >
-      <View style={[setupBox.row, setupBox.selected, styles.search]}>
-        <Icon name="search" size={18} color={colors.muted} />
-        <TextInput
-          value={query}
-          onChangeText={(q) => {
-            setQuery(q);
-            setPicked(searchCatalog(q)[0]?.id ?? null);
-          }}
-          placeholder="Search a product"
-          placeholderTextColor={colors.muted}
-          selectionColor={colors.primary}
-          style={styles.searchInput}
-          autoCorrect={false}
-          accessibilityLabel="Search a product"
-        />
-      </View>
+      <TextField
+        value={query}
+        onChangeText={(q) => {
+          setQuery(q);
+          setPicked(searchCatalog(q)[0]?.id ?? null);
+        }}
+        leading={<Icon name="search" size={sizes.icon.sm} color={colors.textMuted} />}
+        placeholder="Search a product"
+        autoCorrect={false}
+        accessibilityLabel="Search a product"
+      />
 
       <View>
         {results.map((p, i) => (
@@ -62,23 +58,23 @@ export default function AddItem() {
             style={[styles.result, i === results.length - 1 && styles.resultLast]}
           >
             <View style={styles.image}>
-              <Icon name={p.itemId} size={26} color={colors.muted} />
+              <Icon name={p.itemId} size={sizes.icon.lg} color={colors.textMuted} />
             </View>
             <View style={styles.name}>
-              <Text style={styles.nameText}>{p.name}</Text>
-              <Text style={setupText.small}>{p.size}</Text>
+              <Text style={type.bodyStrong}>{p.name}</Text>
+              <Text style={type.caption}>{p.size}</Text>
             </View>
             <Radio on={p.id === selected} />
           </Pressable>
         ))}
       </View>
 
-      <Text style={[setupText.label, styles.labelTight]}>How much is left?</Text>
-      <View style={[setupBox.row, styles.level]}>
+      <Text style={[type.label, styles.labelGap]}>How much is left?</Text>
+      <View style={styles.level}>
         <BottleGauge level={level} onChange={setLevel} />
       </View>
 
-      <Text style={[setupText.label, styles.labelTight]}>Who brought it?</Text>
+      <Text style={[type.label, styles.labelGap]}>Who brought it?</Text>
       <View style={styles.chips}>
         {roommateOrder.map((id) => (
           <NameChip key={id} person={id} selected={id === from} onPress={() => setFrom(id)} />
@@ -89,28 +85,31 @@ export default function AddItem() {
 }
 
 const styles = StyleSheet.create({
-  search: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderWidth: 2.5 },
-  searchInput: { flex: 1, color: colors.ink, fontSize: 15, height: '100%' },
   result: {
+    minHeight: layout.hitTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 9,
+    gap: space.md,
+    paddingVertical: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.surface,
+    borderBottomColor: colors.divider,
   },
   resultLast: { borderBottomWidth: 0 },
   image: {
-    width: 42,
-    height: 42,
+    width: imageTile.sm,
+    height: imageTile.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   name: { flex: 1 },
-  nameText: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  labelTight: { marginTop: spacing.xs },
-  level: { paddingTop: 10, paddingBottom: 8, paddingHorizontal: spacing.lg },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  labelGap: { marginTop: space.xs },
+  level: {
+    paddingVertical: space.sm,
+    paddingHorizontal: layout.cardPadding,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

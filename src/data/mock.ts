@@ -1,26 +1,38 @@
 // All demo data. No backend.
 
-import { roommateColors } from '@/theme';
+import { roommates as roommateTokens, type RoommateId } from '@/theme/tokens';
 
-export type RoommateId = 'maya' | 'jordan' | 'priya';
+export type { RoommateId };
 
 export type Roommate = {
   id: RoommateId;
   name: string;
   initial: string;
-  color: string;
+  color: string; // avatar fill
+  ink: string; // initial on the avatar
 };
 
+const person = (id: RoommateId): Roommate => ({
+  id,
+  name: roommateTokens[id].name,
+  initial: roommateTokens[id].name[0],
+  color: roommateTokens[id].color,
+  ink: roommateTokens[id].ink,
+});
+
 export const roommates: Record<RoommateId, Roommate> = {
-  maya: { id: 'maya', name: 'Maya', initial: 'M', color: roommateColors.maya },
-  jordan: { id: 'jordan', name: 'Jordan', initial: 'J', color: roommateColors.jordan },
-  priya: { id: 'priya', name: 'Priya', initial: 'P', color: roommateColors.priya },
+  maya: person('maya'),
+  jordan: person('jordan'),
+  priya: person('priya'),
 };
 
 // Display order for the household: Maya first, since she is the user
 export const roommateOrder: RoommateId[] = ['maya', 'jordan', 'priya'];
 
 export const currentUser: RoommateId = 'maya';
+
+// The app's name. Wherever it's shown, the logo sits to its left.
+export const appName = 'Stocked';
 
 export const household = {
   name: '4B Roommates',
@@ -106,7 +118,8 @@ export type CupboardEntry = {
   name: string;
   size: string;
   from: RoommateId;
-  amount: { kind: 'level'; level: Level } | { kind: 'count'; count: number; unit: string };
+  // fraction = how much of a full pack is left, for the stock color (low/out)
+  amount: { kind: 'level'; level: Level } | { kind: 'count'; count: number; unit: string; fraction: number };
 };
 
 export const initialCupboard: CupboardEntry[] = [
@@ -124,7 +137,7 @@ export const initialCupboard: CupboardEntry[] = [
     name: 'Charmin Mega',
     size: '12-pack',
     from: 'maya',
-    amount: { kind: 'count', count: 3, unit: 'rolls left' },
+    amount: { kind: 'count', count: 3, unit: 'rolls left', fraction: 3 / 12 },
   },
   {
     id: 'glad-40',
@@ -132,7 +145,7 @@ export const initialCupboard: CupboardEntry[] = [
     name: 'Glad trash bags',
     size: '40 count',
     from: 'priya',
-    amount: { kind: 'count', count: 20, unit: 'bags left' },
+    amount: { kind: 'count', count: 20, unit: 'bags left', fraction: 20 / 40 },
   },
 ];
 
@@ -232,9 +245,11 @@ export type StockedCardSpec =
   | {
       type: 'nudge'; // "Toilet paper is running low"
       itemId: ItemId;
+      level: number; // 0 to 1, drawn as a StockMeter
       title: string;
       sub: string;
       callout: string;
+      tagged: RoommateId; // whose turn: avatar shown inline with the callout
       calloutFirst?: boolean; // callout above sub (C4, Maya's card)
       product: string;
       shop: boolean; // show "Shop usual item"
@@ -242,6 +257,7 @@ export type StockedCardSpec =
   | {
       type: 'done'; // "Bought by Jordan · $16.49"
       itemId: ItemId;
+      level?: number; // meter after the change (full after a purchase)
       title: string;
       line: string; // may contain {price}
       icon?: 'check' | 'arrow'; // check = bought, arrow = passed on
@@ -255,6 +271,8 @@ export type StockedCardSpec =
       settled: string;
       payLabel: string;
       paid: boolean;
+      settledBy: RoommateId[]; // avatars at full opacity; the rest at 35%
+      splitWith: RoommateId[];
     };
 
 export type ChatStep = {
@@ -307,9 +325,11 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
             card: {
               type: 'nudge',
               itemId: 'toilet-paper',
+              level: 0.18,
               title: 'Toilet paper is running low',
               sub: 'Likely to run out by Thursday.',
               callout: "Jordan, you're up next!",
+              tagged: 'jordan',
               product: 'Charmin Mega 12-pack · ~$16',
               shop: true,
             },
@@ -323,7 +343,7 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
             message: {
               kind: 'card',
               id: 'tp',
-              card: { type: 'done', itemId: 'toilet-paper', title: 'Toilet paper', line: 'Bought by Jordan · {price}' },
+              card: { type: 'done', itemId: 'toilet-paper', level: 1, title: 'Toilet paper', line: 'Bought by Jordan · {price}' },
             },
           },
         ],
@@ -350,9 +370,11 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
             card: {
               type: 'nudge',
               itemId: 'dish-soap',
+              level: 0.15,
               title: 'Dish soap is running low',
               sub: 'Likely to run out by Saturday.',
               callout: "Priya, you're up next!",
+              tagged: 'priya',
               product: 'Dawn Ultra, 2-pack · ~$9',
               shop: false,
             },
@@ -380,9 +402,11 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
             card: {
               type: 'nudge',
               itemId: 'dish-soap',
+              level: 0.15,
               title: 'Dish soap',
               sub: "Priya's up first next round.",
               callout: 'Maya, can you grab this one?',
+              tagged: 'maya',
               calloutFirst: true,
               product: 'Dawn Ultra, 2-pack · ~$9',
               shop: false,
@@ -407,9 +431,11 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
             card: {
               type: 'nudge',
               itemId: 'trash-bags',
+              level: 0.1,
               title: 'Trash bags are running low',
               sub: 'Likely to run out by Monday.',
               callout: "Jordan, you're up next!",
+              tagged: 'jordan',
               product: 'Glad ForceFlex, 40 ct · ~$14',
               shop: false,
             },
@@ -426,6 +452,7 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
               card: {
                 type: 'done',
                 itemId: 'trash-bags',
+                level: 15 / 40,
                 title: 'Trash bags',
                 line: 'Jordan says we have enough',
                 icon: 'check',
@@ -461,6 +488,8 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
               settled: '2 of 3 settled',
               payLabel: 'Pay Maya $8',
               paid: false,
+              settledBy: ['maya', 'priya'],
+              splitWith: ['maya', 'priya', 'jordan'],
             },
           },
         ],
@@ -481,6 +510,8 @@ export const chatFlows: Partial<Record<ChatFlowId, ChatFlow>> = {
                 settled: '3 of 3 settled',
                 payLabel: 'Pay Maya $8',
                 paid: true,
+                settledBy: ['maya', 'priya', 'jordan'],
+                splitWith: ['maya', 'priya', 'jordan'],
               },
             },
           },

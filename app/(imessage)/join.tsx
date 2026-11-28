@@ -6,9 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AvatarStack } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { household, roommateOrder } from '@/data/mock';
+import { LogoMark } from '@/components/Logo';
+import { appName, household, roommateOrder } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, spacing, web } from '@/theme';
+import { colors, layout, radius, sizes, space, type, web } from '@/theme/tokens';
 
 const features = [
   'Notices when shared things are running low',
@@ -16,10 +17,12 @@ const features = [
   'Posts in your group chat. Nothing else to download',
 ];
 
-// J1: stocked.app/join, opened from the group chat link. Light mobile Safari.
+// J1: stocked.app/join, opened from the group chat link. A light mobile-Safari page
+// (a team decision the doc doesn't cover), using the Stocked fonts with the `web` tokens.
 export default function Join() {
   const { setChatStep } = useHousehold();
   const [name, setName] = useState('Jordan');
+  const [focused, setFocused] = useState(false);
 
   const join = () => {
     setChatStep('join', 1);
@@ -30,35 +33,40 @@ export default function Join() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <StatusBar style="dark" />
       <View style={styles.url}>
-        <Icon name="lock" size={12} color={web.muted} />
-        <Text style={styles.urlText}>stocked.app/join</Text>
+        <Icon name="lock" size={sizes.icon.sm - space.xs} color={web.muted} />
+        <Text style={[type.label, styles.ink]}>stocked.app/join</Text>
       </View>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-          <AvatarStack people={roommateOrder} size="lg" ringColor={web.background} />
-          <Text style={styles.title}>Join {household.name}</Text>
-          <Text style={styles.sub}>Maya invited you to share supplies.</Text>
+          <AvatarStack people={roommateOrder} size="lg" borderColor={web.bg} />
+          <Text style={[type.largeTitle, styles.ink, styles.center]} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
+            Join {household.name}
+          </Text>
+          <Text style={[type.body, styles.muted, styles.center]}>Maya invited you to share supplies.</Text>
 
           <View style={styles.what}>
-            <Text style={styles.whatTitle}>What Stocked does</Text>
+            <View style={styles.row}>
+              <LogoMark size={sizes.icon.lg} on="light" />
+              <Text style={[type.bodyStrong, styles.ink]}>What {appName} does</Text>
+            </View>
             {features.map((f) => (
               <View key={f} style={styles.feature}>
-                <View style={styles.check}>
-                  <Icon name="check" size={14} color={colors.onPrimary} />
-                </View>
-                <Text style={styles.featureText}>{f}</Text>
+                <Icon name="check" size={sizes.icon.sm} color={colors.primaryDeep} />
+                <Text style={[type.body, styles.ink, styles.flex]}>{f}</Text>
               </View>
             ))}
           </View>
 
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>Your name</Text>
+          <View style={[styles.field, focused && styles.fieldFocused]}>
+            <Text style={[type.caption, styles.muted]}>Your name</Text>
             <TextInput
               value={name}
               onChangeText={setName}
-              style={styles.fieldInput}
-              selectionColor={colors.onPrimary}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              style={[type.body, styles.ink, styles.input]}
+              selectionColor={colors.primaryDeep}
               accessibilityLabel="Your name"
               returnKeyType="done"
             />
@@ -74,59 +82,53 @@ export default function Join() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: web.background },
+  screen: { flex: 1, backgroundColor: web.bg },
   flex: { flex: 1 },
+  ink: { color: web.ink },
+  muted: { color: web.muted },
+  center: { textAlign: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   url: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.xs + space['2xs'],
     alignSelf: 'center',
-    marginTop: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: web.urlBar,
+    marginTop: space.xs,
+    paddingVertical: space.xs + space['2xs'],
+    paddingHorizontal: space.lg,
+    borderRadius: radius.sm,
+    backgroundColor: web.field,
   },
-  urlText: { color: web.ink, fontSize: 13, fontWeight: '600' },
   body: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: spacing.xl - 4,
-    paddingVertical: spacing.lg,
-    gap: spacing.md,
+    paddingHorizontal: layout.screenPadding,
+    paddingVertical: space.lg,
+    gap: space.md,
   },
-  title: { color: web.ink, fontSize: 26, fontWeight: '800', letterSpacing: -0.5, marginTop: 6, textAlign: 'center' },
-  sub: { color: web.muted, fontSize: 15, marginTop: -4, marginBottom: 6, textAlign: 'center' },
   what: {
     alignSelf: 'stretch',
-    backgroundColor: web.urlBar,
-    borderRadius: 14,
-    paddingVertical: 18,
-    paddingHorizontal: spacing.lg,
-    gap: 14,
+    backgroundColor: web.field,
+    borderRadius: radius.md,
+    padding: layout.cardPadding,
+    gap: space.md,
+    marginTop: space.sm,
   },
-  whatTitle: { color: web.ink, fontSize: 15, fontWeight: '700' },
-  feature: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  check: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  featureText: { flex: 1, color: web.ink, fontSize: 14, lineHeight: 19 },
+  feature: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   field: {
     alignSelf: 'stretch',
-    marginTop: 10,
-    height: 58,
+    marginTop: space.sm,
+    minHeight: sizes.buttonHeight.md,
     justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: web.urlBar,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.sm,
+    backgroundColor: web.field,
+    borderWidth: 1,
+    borderColor: web.field,
   },
-  fieldLabel: { color: web.ink, fontSize: 11, fontWeight: '700' },
-  fieldInput: { color: web.ink, fontSize: 16, padding: 0 },
-  footer: { paddingHorizontal: spacing.xl - 4, paddingTop: spacing.sm, paddingBottom: spacing.sm },
+  fieldFocused: { borderWidth: 2, borderColor: colors.primaryDeep },
+  input: { padding: 0 },
+  footer: { paddingHorizontal: layout.screenPadding, paddingVertical: space.sm },
 });

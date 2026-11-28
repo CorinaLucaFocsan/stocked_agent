@@ -1,14 +1,16 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, spacing, type } from '@/theme';
+import { Lockup, LogoMark } from '@/components/Logo';
+import { appName } from '@/data/mock';
+import { colors, layout, motion, radius, sizes, space, type } from '@/theme/tokens';
 
 // Dev menu: pick a flow to demo. Tasks and prompts match the prototype's task list.
 type Task = { name: string; prompt: string; href: Href };
 
 const sections: { title: string; tasks: Task[] }[] = [
   {
-    title: 'Stocked app',
+    title: `${appName} app`,
     tasks: [
       {
         name: 'Set up a household',
@@ -58,20 +60,26 @@ export default function DevMenu() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[type.title, styles.ink]}>Stocked demo</Text>
+        <Lockup suffix="demo" />
         {sections.map((section) => (
           <View key={section.title} style={styles.section}>
-            <Text style={[type.caption, styles.muted, styles.sectionTitle]}>{section.title}</Text>
+            <View style={styles.sectionRow}>
+              {section.title.startsWith(appName) && <LogoMark size={sizes.icon.md} />}
+              <Text style={type.headline} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
+                {section.title}
+              </Text>
+            </View>
             {section.tasks.map((task, i) => (
               <Pressable
                 key={task.name}
                 onPress={() => router.push(task.href)}
+                accessibilityRole="button"
                 style={({ pressed }) => [styles.task, pressed && styles.pressed]}
               >
-                <Text style={[type.bodyBold, styles.ink]}>
+                <Text style={type.bodyStrong}>
                   {i + 1}. {task.name}
                 </Text>
-                <Text style={[type.caption, styles.muted]}>{task.prompt}</Text>
+                <Text style={type.caption}>{task.prompt}</Text>
               </Pressable>
             ))}
           </View>
@@ -82,12 +90,10 @@ export default function DevMenu() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.xl, gap: spacing.xl },
-  section: { gap: spacing.sm },
-  sectionTitle: { textTransform: 'uppercase', letterSpacing: 1 },
-  task: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
-  pressed: { opacity: 0.8 },
-  ink: { color: colors.ink },
-  muted: { color: colors.muted },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: layout.screenPadding, gap: layout.sectionGap },
+  section: { gap: layout.listGap },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  task: { backgroundColor: colors.surface, borderRadius: radius.md, padding: layout.cardPadding, gap: space.xs },
+  pressed: { backgroundColor: colors.surfacePressed, transform: [{ scale: motion.pressScale }] },
 });

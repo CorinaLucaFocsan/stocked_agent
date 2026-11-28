@@ -1,15 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { roommates, type RoommateId } from '@/data/mock';
-import { colors, spacing } from '@/theme';
+import { colors, radius, space, type } from '@/theme/tokens';
 
 // Demo note shown when a chat flow switches whose phone we're looking at.
-// Uses the app palette on purpose so it doesn't read as part of iMessage.
+// It's a Stocked-side annotation, so it uses the Stocked system (tint, not a pistachio fill).
 export function PerspectiveBanner({ viewer }: { viewer: RoommateId }) {
   return (
     <View style={styles.banner} accessibilityRole="alert">
-      <Avatar person={viewer} size="sm" />
-      <Text style={styles.text}>Now on {roommates[viewer].name}'s phone</Text>
+      <Avatar person={viewer} size="xs" />
+      <Text style={[type.label, styles.text]}>Now on {roommates[viewer].name}'s phone</Text>
     </View>
   );
 }
@@ -19,13 +19,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-    paddingVertical: 6,
-    paddingLeft: 6,
-    paddingRight: 14,
-    borderRadius: 999,
-    backgroundColor: colors.primary,
+    gap: space.sm,
+    marginTop: space.sm,
+    paddingVertical: space.xs + space['2xs'],
+    paddingLeft: space.xs + space['2xs'],
+    paddingRight: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryTint,
+    borderWidth: 1,
+    borderColor: colors.primary,
   },
-  text: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
+  text: { color: colors.primary },
 });

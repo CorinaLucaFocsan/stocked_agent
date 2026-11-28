@@ -2,10 +2,14 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { SetupScreen, SetupTitle, setupText } from '@/components/SetupScreen';
+import { SetupScreen, SetupTitle } from '@/components/SetupScreen';
 import { essentialOptions, items } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, layout, radius, sizes, space, type } from '@/theme/tokens';
+
+const TILE_HEIGHT = sizes.buttonHeight.lg * 2 - space.xs; // 108
+const CHECK = sizes.avatar.xs + space['2xs']; // 22
+const CHECK_ICON = sizes.icon.sm - space.xs - 1; // 11
 
 // S3: Your shared essentials
 export default function Essentials() {
@@ -16,7 +20,7 @@ export default function Essentials() {
       step={3}
       footer={
         <>
-          <Text style={[setupText.small, setupText.center]}>You can always add more items later.</Text>
+          <Text style={[type.caption, styles.center]}>You can always add more items later.</Text>
           <Button
             label="Next"
             onPress={() => router.push('/setup/preferences')}
@@ -26,7 +30,7 @@ export default function Essentials() {
       }
     >
       <SetupTitle>Your shared essentials</SetupTitle>
-      <Text style={[setupText.small, styles.sub]}>Choose everything you buy together.</Text>
+      <Text style={type.caption}>Choose everything you buy together.</Text>
 
       <View style={styles.tiles}>
         {essentialOptions.map((id) => {
@@ -37,13 +41,13 @@ export default function Essentials() {
               onPress={() => toggleEssential(id)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
-              style={[styles.tile, on && styles.tileOn]}
+              style={({ pressed }) => [styles.tile, on && styles.tileOn, pressed && !on && styles.pressed]}
             >
               <View style={[styles.check, on && styles.checkOn]}>
-                {on && <Icon name="check" size={11} color={colors.onPrimary} />}
+                {on && <Icon name="check" size={CHECK_ICON} color={colors.onPrimary} />}
               </View>
-              <Icon name={id} size={30} color={on ? colors.ink : colors.muted} />
-              <Text style={[styles.tileText, on && styles.tileTextOn]}>{items[id].name}</Text>
+              <Icon name={id} size={sizes.icon.lg + space.xs + space['2xs']} color={on ? colors.primary : colors.textMuted} />
+              <Text style={on ? type.bodyStrong : [type.body, styles.muted]}>{items[id].name}</Text>
             </Pressable>
           );
         })}
@@ -51,54 +55,50 @@ export default function Essentials() {
 
       {/* Not wired in the prototype */}
       <View style={styles.add}>
-        <Text style={styles.addText}>+</Text>
-        <Text style={styles.addText}>Add another item</Text>
+        <Text style={type.label}>+ Add another item</Text>
       </View>
     </SetupScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  sub: { marginTop: -4, marginBottom: 2 },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  center: { textAlign: 'center' },
+  muted: { color: colors.textMuted },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: layout.listGap },
   tile: {
     width: '48%',
     flexGrow: 1,
-    height: 108,
-    borderRadius: radius.lg,
+    height: TILE_HEIGHT,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
+    gap: space.sm,
   },
-  tileOn: { borderColor: colors.primary },
+  tileOn: { backgroundColor: colors.primaryTint, borderColor: colors.primary },
+  pressed: { backgroundColor: colors.surfacePressed },
   check: {
     position: 'absolute',
-    top: 9,
-    right: 9,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    top: space.sm,
+    right: space.sm,
+    width: CHECK,
+    height: CHECK,
+    borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.muted,
+    borderColor: colors.textMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tileText: { color: colors.muted, fontSize: 15, fontWeight: '500' },
-  tileTextOn: { color: colors.ink, fontWeight: '700' },
   add: {
-    height: 44,
-    flexDirection: 'row',
+    height: layout.hitTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.muted,
+    borderColor: colors.border,
     borderRadius: radius.md,
   },
-  addText: { color: colors.ink, fontSize: 16, fontWeight: '700' },
 });

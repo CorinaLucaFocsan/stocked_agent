@@ -1,5 +1,5 @@
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
-import { colors } from '@/theme';
+import { colors } from '@/theme/tokens';
 
 // Icons redrawn from the prototype's SVGs. Stroke color comes from the theme.
 export type IconName =
@@ -34,7 +34,7 @@ export type IconName =
 
 type Props = { name: IconName; size?: number; color?: string };
 
-export function Icon({ name, size = 24, color = colors.ink }: Props) {
+export function Icon({ name, size = 24, color = colors.text }: Props) {
   const s = { stroke: color, fill: 'none' as const, strokeWidth: 2 };
   const round = { strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 

@@ -16,22 +16,20 @@ Class demo app (CMU Project 4). Roommates share household supplies; an agent nud
 ## Two platforms, kept separate
 - `app/(stocked)/`: the Stocked app (setup S1, S1b, S2/S2b, S3/S3b, S4, S7 (S5/S6 cut), dashboard D1, supply detail D2)
 - `app/(imessage)/`: a mock iMessage group chat ("4B Roommates") with Stocked cards and sheets (C1–C5, J1, W1–W3)
-- iMessage screens use standard iOS dark mode: #000000 background, #0A84FF sent bubbles, #26252A received bubbles. Only Stocked cards inside the chat use the app palette.
+- iMessage screens use standard iOS dark mode and the system font (design system §2). Only Stocked chat cards and sheets use the Stocked system.
 - A simple dev menu at launch picks a flow to demo.
 
-## App palette: "Night shift" (dark)
-Put these in `src/theme.ts` and never hardcode colors.
-- background #16191B, surface #22272A
-- ink #F1F4F1, muted #9AA39F
-- primary #A6E3A1, onPrimary #14301A
-- warning #FFAD8A (low-stock caution icon only)
-- neutral #6B7579 (fairness bars, same for everyone)
-- roommates: Maya #9CC9F5, Jordan #D7B8F3, Priya #F5E27A. Avatars and name tags always use that person's color, shown as an initial in a circle.
+## Design system
+`design/stocked-design-system.md` is the source of truth for how Stocked looks; when it and the code disagree, the doc wins. Tokens live in `src/theme/tokens.ts` (the doc's appendix, unchanged, plus a marked "Additions" block at the bottom for things the doc doesn't define). Never hardcode colors, fonts, font sizes, radii or spacing: use tokens.
+- Palette "Night shift": charcoal + pistachio. Butter (`low`) means running low or out, nothing else. No red. No blue outside the iMessage chrome. One pistachio fill per screen.
+- Type "Pantry Label": Gabarito for headings (18px and up) and the lowercase "stocked" wordmark, Hanken Grotesk for everything else. Sentence case.
+- Roommates: Maya apricot, Jordan lavender, Priya mint. Roommate colors only on avatars, the whose-turn ring and small attribution dots.
+- J1 (stocked.app/join) stays a light Safari-style page, using the `web` tokens in the additions block.
 
 ## Mock household
 4B Roommates: Maya (the user), Jordan, Priya. Items: toilet paper, dish soap, paper towels, trash bags, laundry pods. Take-turns order: Jordan, Maya, Priya.
 
 ## How to work
 - Plan before coding; build one flow at a time and stop for review after each.
-- Shared components in `src/components/` (Card, Sheet, Avatar, Button, ProgressBar).
+- Shared components in `src/components/` follow design system §7 (Avatar, Button, Sheet, StockMeter, StockChip, ItemCard, TextField, imessage/ChatCard, Logo).
 - Keep it simple: no tests or extra libraries unless asked.

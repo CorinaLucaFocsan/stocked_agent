@@ -3,11 +3,11 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { SetupScreen, SetupTitle, setupBox, setupText } from '@/components/SetupScreen';
+import { SetupScreen, SetupTitle, setupBox } from '@/components/SetupScreen';
 import { PreferenceSheet } from '@/components/sheets/PreferenceSheet';
 import { catalog, essentialOptions, items, type ItemId } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, imageTile, layout, radius, sizes, space, type } from '@/theme/tokens';
 
 // S3b: Any preferences? Tapping an item opens the S3bp sheet.
 export default function Preferences() {
@@ -24,38 +24,40 @@ export default function Preferences() {
         footer={
           <>
             <Button label="Next" onPress={next} />
-            <Button label="Skip, any brand is fine" variant="link" onPress={next} />
+            <Button label="Skip, any brand is fine" variant="quiet" size="md" onPress={next} />
           </>
         }
       >
         <SetupTitle>Any preferences?</SetupTitle>
-        <Text style={[setupText.small, styles.sub]}>Optional. Tap an item to pick a brand and size.</Text>
+        <Text style={type.caption}>Optional. Tap an item to pick a brand and size.</Text>
 
-        {chosen.map((id) => {
-          const pref = preferences[id];
-          const product = catalog.find((p) => p.id === pref?.productId);
-          return (
-            <Pressable
-              key={id}
-              onPress={() => setEditing(id)}
-              accessibilityRole="button"
-              style={({ pressed }) => [setupBox.row, styles.pref, product && setupBox.selected, pressed && styles.pressed]}
-            >
-              <View style={styles.icon}>
-                <Icon name={id} size={24} />
-              </View>
-              <View style={styles.name}>
-                <Text style={styles.nameText}>{items[id].name}</Text>
-                <Text style={setupText.small}>
-                  {product
-                    ? `${product.brand} · ${product.size}${pref && pref.qty > 1 ? ` × ${pref.qty}` : ''}`
-                    : 'Any brand · Any size'}
-                </Text>
-              </View>
-              <Icon name="chevron" size={16} color={colors.muted} />
-            </Pressable>
-          );
-        })}
+        <View style={styles.list}>
+          {chosen.map((id) => {
+            const pref = preferences[id];
+            const product = catalog.find((p) => p.id === pref?.productId);
+            return (
+              <Pressable
+                key={id}
+                onPress={() => setEditing(id)}
+                accessibilityRole="button"
+                style={({ pressed }) => [setupBox.row, styles.pref, product && setupBox.selected, pressed && styles.pressed]}
+              >
+                <View style={styles.icon}>
+                  <Icon name={id} size={sizes.icon.lg} color={product ? colors.primary : colors.textMuted} />
+                </View>
+                <View style={styles.name}>
+                  <Text style={type.bodyStrong}>{items[id].name}</Text>
+                  <Text style={type.caption}>
+                    {product
+                      ? `${product.brand} · ${product.size}${pref && pref.qty > 1 ? ` × ${pref.qty}` : ''}`
+                      : 'Any brand · Any size'}
+                  </Text>
+                </View>
+                <Icon name="chevron" size={sizes.icon.sm} color={colors.textMuted} />
+              </Pressable>
+            );
+          })}
+        </View>
       </SetupScreen>
 
       <PreferenceSheet itemId={editing} onClose={() => setEditing(null)} />
@@ -64,24 +66,21 @@ export default function Preferences() {
 }
 
 const styles = StyleSheet.create({
-  sub: { marginTop: -4, marginBottom: 2 },
+  list: { gap: layout.listGap },
   pref: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: 17,
-    paddingHorizontal: 14,
-    borderRadius: radius.md + 2,
+    gap: space.md,
+    padding: layout.cardPadding,
   },
   icon: {
-    width: 50,
-    height: 50,
-    borderRadius: radius.sm + 2,
-    backgroundColor: colors.background,
+    width: imageTile.md,
+    height: imageTile.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { flex: 1, gap: 2 },
-  nameText: { color: colors.ink, fontSize: 15, fontWeight: '700' },
-  pressed: { opacity: 0.8 },
+  name: { flex: 1, gap: space['2xs'] },
+  pressed: { backgroundColor: colors.surfacePressed },
 });

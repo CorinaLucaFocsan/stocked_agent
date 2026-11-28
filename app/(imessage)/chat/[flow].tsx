@@ -7,7 +7,7 @@ import { ChatHeader } from '@/components/imessage/ChatHeader';
 import { Composer } from '@/components/imessage/Composer';
 import { JoinLinkCard } from '@/components/imessage/JoinLinkCard';
 import { PerspectiveBanner } from '@/components/imessage/PerspectiveBanner';
-import { StockedCard } from '@/components/imessage/StockedCard';
+import { ChatCard } from '@/components/imessage/ChatCard';
 import { SystemLine, Timestamp } from '@/components/imessage/Timestamp';
 import { HowManyLeftSheet } from '@/components/sheets/HowManyLeftSheet';
 import { LogPurchaseSheet } from '@/components/sheets/LogPurchaseSheet';
@@ -16,7 +16,7 @@ import { PaySheet } from '@/components/sheets/PaySheet';
 import { WhyMeSheet } from '@/components/sheets/WhyMeSheet';
 import { chatFlows, type CardAction, type ChatFlowId, type ChatMessage, type RoommateId } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { imessage } from '@/theme';
+import { imessage, imessageChrome } from '@/theme/tokens';
 
 const REVEAL_MS = 700; // delay between messages that arrive after an action
 
@@ -112,7 +112,7 @@ export default function Chat() {
             case 'joinLink':
               return <JoinLinkCard key={i} mine={msg.from === viewer} onPress={() => router.push('/join')} />;
             case 'card':
-              return <StockedCard key={i} card={msg.card} vars={vars} onAction={(a) => onCardAction(msg.id, a)} />;
+              return <ChatCard key={i} card={msg.card} vars={vars} onAction={(a) => onCardAction(msg.id, a)} />;
           }
         })}
       </ScrollView>
@@ -134,8 +134,12 @@ export default function Chat() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: imessage.background },
+  screen: { flex: 1, backgroundColor: imessage.bg },
   thread: { flex: 1 },
-  threadContent: { paddingHorizontal: 12, paddingVertical: 10, gap: 7 },
-  composer: { backgroundColor: imessage.background },
+  threadContent: {
+    paddingHorizontal: imessageChrome.threadPadding,
+    paddingVertical: imessageChrome.threadPadding,
+    gap: imessageChrome.messageGap,
+  },
+  composer: { backgroundColor: imessage.bg },
 });

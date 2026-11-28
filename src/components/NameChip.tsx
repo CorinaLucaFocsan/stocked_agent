@@ -1,25 +1,41 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { Avatar } from '@/components/Avatar';
 import { roommates, type RoommateId } from '@/data/mock';
-import { colors, radius } from '@/theme';
+import { colors, layout, radius, sizes, space, type } from '@/theme/tokens';
 
 type Props = { person: RoommateId; selected: boolean; onPress: () => void };
 
-// Name tag in the person's color; filled when selected
+// Pick-a-person chip. The roommate color stays on the avatar only (§3);
+// selection uses the selected-row tint and a primary border.
 export function NameChip({ person, selected, onPress }: Props) {
-  const r = roommates[person];
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      style={[styles.chip, { borderColor: r.color }, selected && { backgroundColor: r.color }]}
+      hitSlop={(layout.hitTarget - sizes.buttonHeight.sm) / 2}
+      style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
     >
-      <Text style={[styles.text, { color: selected ? colors.background : r.color }]}>{r.name}</Text>
+      <Avatar person={person} size="xs" />
+      <Text style={[type.label, selected && styles.selectedText]}>{roommates[person].name}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: { borderWidth: 1.5, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 },
-  text: { fontSize: 15, fontWeight: '700' },
+  chip: {
+    height: sizes.buttonHeight.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingLeft: space.sm,
+    paddingRight: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  selected: { backgroundColor: colors.primaryTint, borderColor: colors.primary },
+  selectedText: { color: colors.primary },
+  pressed: { backgroundColor: colors.surfacePressed },
 });

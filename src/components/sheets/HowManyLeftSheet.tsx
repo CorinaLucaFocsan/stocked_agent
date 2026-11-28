@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { Button } from '@/components/Button';
 import { SHEET_OPEN_MS, Sheet } from '@/components/Sheet';
+import { TextField } from '@/components/TextField';
 import { trashBagsLastUntil } from '@/data/mock';
-import { colors, radius, spacing } from '@/theme';
+import { fonts, motion, space, type } from '@/theme/tokens';
 
 type Props = {
   visible: boolean;
@@ -22,7 +23,7 @@ export function HowManyLeftSheet({ visible, onClose, onConfirm }: Props) {
   useEffect(() => {
     if (!visible) return;
     setText('');
-    const t = setTimeout(() => input.current?.focus(), SHEET_OPEN_MS + 50);
+    const t = setTimeout(() => input.current?.focus(), SHEET_OPEN_MS + motion.fast);
     return () => clearTimeout(t);
   }, [visible]);
 
@@ -33,23 +34,22 @@ export function HowManyLeftSheet({ visible, onClose, onConfirm }: Props) {
   return (
     <Sheet visible={visible} onClose={onClose} title="How many are left?">
       <View style={styles.content}>
-        <View style={styles.box}>
-          <Text style={styles.label}>Bags left</Text>
-          <TextInput
+        <View style={styles.field}>
+          <TextField
+            ref={input}
+            label="Bags left"
             value={text}
             onChangeText={(t) => setText(t.replace(/[^0-9]/g, '').slice(0, 3))}
-            ref={input}
             keyboardType="number-pad"
-            selectionColor={colors.primary}
-            style={styles.input}
+            textStyle={type.countSmall}
             accessibilityLabel="Bags left"
           />
+          {until && (
+            <Text style={type.body}>
+              Should last until <Text style={styles.bold}>{until}</Text>.
+            </Text>
+          )}
         </View>
-        {until && (
-          <Text style={styles.hint}>
-            Should last until <Text style={styles.bold}>{until}</Text>.
-          </Text>
-        )}
         <Button label="Update" onPress={() => until && onConfirm(String(count), until)} disabled={!valid} />
       </View>
     </Sheet>
@@ -57,17 +57,7 @@ export function HowManyLeftSheet({ visible, onClose, onConfirm }: Props) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 14 },
-  box: {
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    backgroundColor: colors.background,
-    paddingVertical: spacing.md,
-    paddingHorizontal: 14,
-  },
-  label: { color: colors.ink, fontSize: 12, fontWeight: '700' },
-  input: { color: colors.ink, fontSize: 20, fontWeight: '800', padding: 0 },
-  hint: { color: colors.ink, fontSize: 14, marginTop: -4 },
-  bold: { fontWeight: '700' },
+  content: { gap: space.lg },
+  field: { gap: space.sm },
+  bold: { fontFamily: fonts.bodySemi },
 });

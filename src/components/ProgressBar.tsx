@@ -1,23 +1,26 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radius } from '@/theme';
+import { colors, radius, sizes, stock } from '@/theme/tokens';
 
-type Props = {
-  value: number; // 0 to 1
-  color?: string; // primary for stock levels, neutral for fairness
-  height?: number;
-  trackColor?: string; // background by default (for bars on a card); surface for bars on the page
-};
+// Neutral bar, same color for everyone (fairness / spend).
+// Stock levels use StockMeter instead.
+type Props = { value: number; label: string };
 
-export function ProgressBar({ value, color = colors.primary, height = 6, trackColor = colors.background }: Props) {
+export function ProgressBar({ value, label }: Props) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
   return (
-    <View style={[styles.track, { height, backgroundColor: trackColor }]}>
-      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: color }]} />
+    <View style={styles.track} accessible accessibilityRole="progressbar" accessibilityLabel={label}>
+      <View style={[styles.fill, { width: `${pct}%` }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { width: '100%', borderRadius: radius.pill, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill },
+  track: {
+    width: '100%',
+    height: sizes.meterHeightLarge,
+    backgroundColor: stock.track,
+    borderRadius: radius.xs,
+    overflow: 'hidden',
+  },
+  fill: { height: '100%', borderRadius: radius.xs, backgroundColor: colors.textMuted },
 });

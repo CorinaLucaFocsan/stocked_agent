@@ -3,10 +3,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
-import { setupText } from '@/components/SetupScreen';
 import { roommates } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, spacing } from '@/theme';
+import { colors, layout, radius, sizes, space, type } from '@/theme/tokens';
+
+const HERO = sizes.avatar.xl + space.xl; // 84
+const HERO_ICON = sizes.icon.lg + space.md + space['2xs']; // 38
 
 // S7: You're all stocked up!
 export default function Done() {
@@ -31,20 +33,22 @@ export default function Done() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.body}>
         <View style={styles.hero}>
-          <Icon name="checkCircle" size={38} color={colors.primary} />
+          <Icon name="checkCircle" size={HERO_ICON} color={colors.primary} />
         </View>
-        <Text style={styles.title}>You're all stocked up!</Text>
-        <Text style={[setupText.small, setupText.center, styles.sub]}>Your household is set up and ready to go.</Text>
+        <Text style={[type.largeTitle, styles.center]} accessibilityRole="header" maxFontSizeMultiplier={1.4}>
+          You're all stocked up!
+        </Text>
+        <Text style={[type.caption, styles.center, styles.sub]}>Your household is set up and ready to go.</Text>
 
         <View>
           {rows.map((r, i) => (
             <View key={r.title} style={[styles.row, i < rows.length - 1 && styles.rowBorder]}>
-              <Icon name={r.icon} size={22} />
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>{r.title}</Text>
-                <Text style={setupText.small}>{r.sub}</Text>
+              <Icon name={r.icon} size={sizes.icon.md} color={colors.textMuted} />
+              <View style={styles.flex}>
+                <Text style={type.bodyStrong}>{r.title}</Text>
+                <Text style={type.caption}>{r.sub}</Text>
               </View>
-              <Icon name="check" size={16} color={colors.primary} />
+              <Icon name="check" size={sizes.icon.sm} color={colors.primary} />
             </View>
           ))}
         </View>
@@ -58,22 +62,22 @@ export default function Done() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  body: { flex: 1, paddingHorizontal: spacing.xl - 4, paddingTop: 40, gap: spacing.sm },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  flex: { flex: 1 },
+  center: { textAlign: 'center' },
+  body: { flex: 1, paddingHorizontal: layout.screenPadding, paddingTop: space['4xl'], gap: space.sm },
   hero: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: HERO,
+    height: HERO,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
+    marginBottom: space.sm,
   },
-  title: { color: colors.ink, fontSize: 26, fontWeight: '800', textAlign: 'center', marginTop: 10, letterSpacing: -0.5 },
-  sub: { marginBottom: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 22 },
-  rowBorder: { borderBottomWidth: 1.5, borderBottomColor: colors.surface },
-  rowText: { flex: 1 },
-  rowTitle: { color: colors.ink, fontSize: 15, fontWeight: '700' },
-  footer: { paddingHorizontal: spacing.xl - 4, paddingTop: spacing.sm, paddingBottom: spacing.sm },
+  sub: { marginBottom: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xl },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.divider },
+  footer: { paddingHorizontal: layout.screenPadding, paddingVertical: space.sm },
 });

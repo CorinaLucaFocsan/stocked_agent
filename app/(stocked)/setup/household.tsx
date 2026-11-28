@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { SetupScreen, SetupTitle, setupBox, setupText } from '@/components/SetupScreen';
+import { SetupScreen, SetupTitle } from '@/components/SetupScreen';
+import { TextField } from '@/components/TextField';
 import { currentUser, roommateOrder, roommates } from '@/data/mock';
 import { useHousehold } from '@/state/HouseholdContext';
-import { colors, radius, spacing } from '@/theme';
+import { colors, layout, radius, sizes, space, type } from '@/theme/tokens';
 
 // S1 (only Maya) and S1b (everyone's in)
 export default function Household() {
@@ -27,54 +28,53 @@ export default function Household() {
       step={1}
       footer={
         <>
-          {everyoneIn && <Text style={[setupText.small, styles.footNote]}>Roommates join with one tap. No app needed.</Text>}
+          {everyoneIn && <Text style={type.caption}>Roommates join with one tap. No app needed.</Text>}
           <Button label="Next" onPress={next} />
         </>
       }
     >
       <SetupTitle>Start your household</SetupTitle>
 
-      <Text style={[setupText.label, styles.labelGap]}>Household name</Text>
-      <TextInput
+      <Text style={[type.label, styles.gapTop]}>Household name</Text>
+      <TextField
         value={householdName}
         onChangeText={setHouseholdName}
-        style={[setupBox.row, setupBox.selected, styles.nameField]}
-        selectionColor={colors.primary}
+        textStyle={type.title}
         returnKeyType="done"
         accessibilityLabel="Household name"
+        style={styles.nameField}
       />
 
-      <Text style={[setupText.label, everyoneIn ? styles.labelGap : styles.labelGapLarge]}>Roommates</Text>
-      {roommateOrder
-        .filter((id) => joined.includes(id))
-        .map((id) => (
-          <View key={id} style={[setupBox.row, styles.person, everyoneIn && styles.personTight]}>
-            <Avatar person={id} />
-            <Text style={styles.personName}>{roommates[id].name}</Text>
-            {id === currentUser ? (
-              <View style={styles.tag}>
-                <Text style={styles.tagText}>You</Text>
-              </View>
-            ) : (
-              <Text style={styles.joined}>Joined</Text>
-            )}
-          </View>
-        ))}
+      <Text style={[type.label, everyoneIn ? styles.gapTop : styles.gapTopLarge]}>Roommates</Text>
+      <View style={styles.list}>
+        {roommateOrder
+          .filter((id) => joined.includes(id))
+          .map((id) => (
+            <View key={id} style={styles.person}>
+              <Avatar person={id} />
+              <Text style={[type.bodyStrong, styles.flex]}>{roommates[id].name}</Text>
+              {id === currentUser ? (
+                <View style={styles.tag}>
+                  <Text style={type.caption}>You</Text>
+                </View>
+              ) : (
+                <Text style={type.caption}>Joined</Text>
+              )}
+            </View>
+          ))}
+      </View>
 
-      <Pressable
+      <Button
+        label="Share invitation"
+        variant="secondary"
         onPress={invite}
-        accessibilityRole="button"
-        style={({ pressed }) => [setupBox.row, styles.share, everyoneIn && styles.shareShort, pressed && styles.pressed]}
-      >
-        <Icon name="share" size={18} />
-        <Text style={styles.shareText}>Share invitation</Text>
-      </Pressable>
-      <Pressable onPress={invite} accessibilityRole="button" hitSlop={8}>
-        <Text style={[setupText.link, styles.copy]}>Copy invitation link</Text>
-      </Pressable>
+        icon={<Icon name="share" size={sizes.icon.sm} />}
+        style={styles.gapTopSmall}
+      />
+      <Button label="Copy invitation link" variant="ghost" size="sm" onPress={invite} />
 
       {!everyoneIn && (
-        <Text style={[setupText.small, setupText.center, styles.hint]}>
+        <Text style={[type.caption, styles.center]}>
           Roommates join with one tap. No app needed.{'\n'}They'll appear here as they join.
         </Text>
       )}
@@ -83,34 +83,26 @@ export default function Household() {
 }
 
 const styles = StyleSheet.create({
-  labelGap: { marginTop: spacing.xs },
-  labelGapLarge: { marginTop: 18 },
-  nameField: {
-    height: 74,
-    paddingHorizontal: 14,
-    color: colors.ink,
-    fontSize: 25,
-    fontWeight: '800',
-    borderWidth: 3,
-  },
-  person: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.md },
-  personTight: { paddingVertical: spacing.sm },
-  personName: { flex: 1, color: colors.ink, fontSize: 16, fontWeight: '700' },
-  tag: { borderWidth: 1.5, borderColor: colors.muted, borderRadius: radius.sm + 2, paddingHorizontal: 7, paddingVertical: 1 },
-  tagText: { color: colors.ink, fontSize: 12, fontWeight: '700' },
-  joined: { color: colors.muted, fontSize: 14, fontStyle: 'italic' },
-  share: {
-    height: 64,
+  flex: { flex: 1 },
+  center: { textAlign: 'center' },
+  gapTop: { marginTop: space.xs },
+  gapTopSmall: { marginTop: space.sm },
+  gapTopLarge: { marginTop: space.lg },
+  nameField: { minHeight: sizes.buttonHeight.lg + space.lg },
+  list: { gap: layout.listGap },
+  person: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
   },
-  shareShort: { height: 56, marginTop: 0 },
-  shareText: { color: colors.ink, fontSize: 16, fontWeight: '700' },
-  copy: { fontSize: 14 },
-  hint: { marginTop: 6 },
-  footNote: { fontSize: 12 },
-  pressed: { opacity: 0.8 },
+  tag: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+    paddingVertical: space['2xs'],
+  },
 });

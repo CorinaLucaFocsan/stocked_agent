@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { roommates, type Sender } from '@/data/mock';
-import { colors, imessage } from '@/theme';
+import { LogoMark } from '@/components/Logo';
+import { appName, roommates, type Sender } from '@/data/mock';
+import { imessage, imessageChrome, logo, space } from '@/theme/tokens';
 
 type Props = {
   from: Sender;
@@ -9,35 +10,45 @@ type Props = {
   showName: boolean;
 };
 
-// One chat message. Stocked's own messages use the app palette; people use iOS colors.
+// One iMessage bubble: standard iOS dark mode and the system font (§2).
+// Stocked's plain text messages are normal received bubbles; only its cards are branded.
 export function Bubble({ from, text, mine, showName }: Props) {
-  const name = from === 'stocked' ? 'Stocked' : roommates[from].name;
   const bot = from === 'stocked';
+  const name = bot ? appName : roommates[from].name;
 
   return (
     <View style={[styles.wrap, mine ? styles.right : styles.left]}>
-      {showName && !mine && <Text style={styles.name}>{name}</Text>}
-      <View style={[styles.bubble, mine ? styles.sent : bot ? styles.bot : styles.received]}>
-        <Text style={[styles.text, bot && styles.botText]}>{text}</Text>
+      {showName && !mine && (
+        <View style={styles.nameRow}>
+          {bot && <LogoMark size={logo.minSize} />}
+          <Text style={styles.name}>{name}</Text>
+        </View>
+      )}
+      <View style={[styles.bubble, mine ? styles.sent : styles.received]}>
+        <Text style={[styles.text, { color: mine ? imessage.textSent : imessage.textReceived }]}>{text}</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { maxWidth: '80%' },
+  wrap: { maxWidth: imessage.bubbleMaxWidth },
   left: { alignSelf: 'flex-start' },
   right: { alignSelf: 'flex-end' },
-  name: { color: imessage.secondary, fontSize: 11, marginLeft: 12, marginBottom: 2 },
-  bubble: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 18 },
-  sent: { backgroundColor: imessage.sent, borderBottomRightRadius: 4 },
-  received: { backgroundColor: imessage.received, borderBottomLeftRadius: 4 },
-  bot: {
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    borderBottomLeftRadius: 4,
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    marginLeft: imessageChrome.bubblePaddingH,
+    marginBottom: space['2xs'],
   },
-  text: { color: imessage.text, fontSize: 16, lineHeight: 21 },
-  botText: { color: colors.ink },
+  name: { fontFamily: imessage.fontFamily, fontSize: imessageChrome.nameSize, color: imessage.textSecondary },
+  bubble: {
+    paddingVertical: imessageChrome.bubblePaddingV,
+    paddingHorizontal: imessageChrome.bubblePaddingH,
+    borderRadius: imessage.bubbleRadius,
+  },
+  sent: { backgroundColor: imessage.bubbleSent, borderBottomRightRadius: imessageChrome.bubbleTailRadius },
+  received: { backgroundColor: imessage.bubbleReceived, borderBottomLeftRadius: imessageChrome.bubbleTailRadius },
+  text: { fontFamily: imessage.fontFamily, fontSize: imessage.fontSize, lineHeight: imessage.lineHeight },
 });

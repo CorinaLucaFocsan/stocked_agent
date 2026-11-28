@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { imessage } from '@/theme';
+import { imessage, imessageChrome, radius, space } from '@/theme/tokens';
 
 // Static iMessage input bar ("+ Message"). Not interactive in the demo.
 export function Composer() {
@@ -16,24 +16,31 @@ export function Composer() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: imessageChrome.threadPadding,
+    paddingVertical: space.sm,
+    backgroundColor: imessage.bg,
+  },
   plus: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: imessage.received,
+    width: imessageChrome.composerButton,
+    height: imessageChrome.composerButton,
+    borderRadius: radius.pill,
+    backgroundColor: imessage.bubbleReceived,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  plusText: { color: imessage.secondary, fontSize: 22, lineHeight: 24 },
+  plusText: { fontFamily: imessage.fontFamily, fontSize: imessage.lineHeight, color: imessage.textSecondary },
   field: {
     flex: 1,
-    height: 36,
-    borderRadius: 18,
+    height: imessageChrome.composerHeight,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: imessage.separator,
-    paddingHorizontal: 14,
+    paddingHorizontal: imessageChrome.bubblePaddingH,
     justifyContent: 'center',
   },
-  placeholder: { color: imessage.secondary, fontSize: 16 },
+  placeholder: { fontFamily: imessage.fontFamily, fontSize: imessage.fontSize, color: imessage.textSecondary },
 });
