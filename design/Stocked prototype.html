@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stocked prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE a working design review: plain, exact, nothing but the structure of the screen
+   IDEA a wireframe sheet pinned to a studio wall: one phone outline, numbered callouts in the margin
+   PICTURE the screen itself at true phone size, drawn only in black lines and white fills
+   COLOUR strictly black and white, no greys, no tints; emphasis by weight, fill and dashes only
+   TYPE Schibsted Grotesk for UI and labels, Gaegu for the reviewer's handwritten callouts
+   LAYOUT flow rail of all screens on top, then phone left and callouts right, stacking below 760px */
+:root{color-scheme:light;--bg:#fff;--ink:#000}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Helvetica Neue",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(32px,4.6vw,48px)/1.05 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.sub{margin:10px 0 0;max-width:62ch}
+.hand{font-family:Gaegu,"Comic Sans MS",cursive;font-size:19px;line-height:1.2}
+/* flow rail */
+.rail{display:flex;gap:0;overflow-x:auto;margin-top:26px;border:2px solid var(--ink);scrollbar-width:thin}
+.rail a{flex:none;display:flex;flex-direction:column;justify-content:space-between;width:104px;min-height:64px;padding:7px 9px;border-right:1.5px solid var(--ink);color:var(--ink);text-decoration:none;font-size:13px;line-height:1.2}
+.rail a:last-child{border-right:0}
+.rail a b{font-size:14px}
+.rail a.cur{background:var(--ink);color:var(--bg)}
+.rail a.todo{border-right-style:dashed}
+.rail a.todo span{text-decoration:none}
+.rail a:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
+.cur:focus-visible{outline-color:var(--bg)!important}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:14px}
+/* stage */
+.stage{display:flex;flex-wrap:wrap;gap:28px 40px;align-items:flex-start;margin-top:8px}
+.stage>.shead{flex:1 1 100%}
+.shead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.shead h2{margin:0;font:700 clamp(24px,3vw,30px)/1.1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
+.shead span{font-size:15px}
+/* phone */
+.phone{position:relative;width:360px;height:760px;border:2.5px solid var(--ink);border-radius:46px;padding:12px;background:var(--bg)}
+.scr{position:relative;height:100%;border:1.5px solid var(--ink);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;font-size:15px}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:14px;background:var(--ink)}
+.sbar{display:flex;justify-content:space-between;padding:12px 26px 0;font-size:13px;font-weight:700;height:40px}
+.sbar i{display:inline-block;width:22px;height:10px;border:1.5px solid var(--ink);border-radius:3px;vertical-align:middle;margin-left:4px;position:relative}
+.sbar i::after{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 0}
+.back{width:36px;height:36px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.prog{display:flex;gap:4px;padding:14px 20px 0}
+.prog i{flex:1;height:6px;border:1.5px solid var(--ink);border-radius:3px}
+.prog i.on{background:var(--ink)}
+.body{padding:18px 20px 0;display:flex;flex-direction:column;gap:12px;flex:1}
+.step{font-size:13px;font-weight:500}
+.ttl{font:800 27px/1.1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;margin:0}
+.lbl{font-size:13px;font-weight:700;margin-bottom:-6px}
+.field{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--ink);border-radius:12px;height:48px;padding:0 14px}
+.field.big{height:58px;border-width:2.5px;font:800 22px "Schibsted Grotesk",sans-serif}
+.field .caret{width:1.5px;height:20px;background:var(--ink);margin-left:2px}
+.person{display:flex;align-items:center;gap:12px;border:1.5px solid var(--ink);border-radius:12px;padding:9px 12px}
+.av{flex:none;width:38px;height:38px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px}
+.av.you{background:var(--ink);color:var(--bg)}
+.person .who{flex:1;line-height:1.25}
+.person .who small{display:block;font-size:13px}
+.x{width:26px;height:26px;display:grid;place-items:center}
+.tag{font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:10px;padding:1px 7px}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed var(--ink);border-radius:12px;height:48px;font-weight:700}
+.plus{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1}
+.hint{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:400;line-height:1.35;padding-top:2px}
+.hint .ic{flex:none;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.foot{padding:12px 20px 30px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.cta{width:100%;height:52px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:16px}
+.home{width:120px;height:5px;border-radius:3px;background:var(--ink)}
+/* callout markers on the phone */
+.pin{position:absolute;z-index:3;width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);display:grid;place-items:center;font:800 14px "Schibsted Grotesk",sans-serif}
+/* S2 pieces */
+.search{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);border-radius:12px;height:48px;padding:0 14px;font-size:15px}
+.item{border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.item.sel{border-width:2.5px}
+.img{flex:none;width:46px;height:46px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--bg)}
+.img svg{display:block;width:100%;height:100%}
+.item{gap:9px;padding:9px 9px}
+.item .nm b{font-size:14px}
+.step3 span{width:22px!important}
+.step3 b{min-width:24px!important}
+.img{width:42px!important;height:42px!important}
+.item .nm{flex:1;line-height:1.25}
+.item .nm small{display:block;font-size:13px}
+.step3{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:10px;height:34px;flex:none}
+.step3 span{width:28px;text-align:center;font-weight:700;font-size:17px}
+.step3 b{min-width:28px;text-align:center;border-inline:1.5px solid var(--ink);line-height:31px;padding:0 4px}
+.unit{font-size:13px;text-align:center;margin-top:2px}
+.qty{flex:none;display:flex;flex-direction:column;align-items:center}
+.btl{position:relative;width:34px;height:58px;border:2px solid var(--ink);border-radius:9px 9px 5px 5px;overflow:hidden}
+.btl::before{content:"";position:absolute;left:9px;right:9px;top:-2px;height:7px;border:2px solid var(--ink);border-top:0;background:var(--bg)}
+.btl i{position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--ink)}
+.btl em{position:absolute;left:-2px;right:-2px;bottom:50%;height:0;border-top:2px dashed var(--bg)}
+.grip{display:flex;align-items:center;gap:6px}
+.grip svg{flex:none}
+.sec{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:-6px}
+.small{font-size:13px;line-height:1.35}
+details.old{margin-top:44px;border-top:2px solid var(--ink)}
+details.old summary{cursor:pointer;padding:14px 0;font:700 20px "Schibsted Grotesk",sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px}
+details.old summary::after{content:"Show";font-size:15px;border:1.5px solid var(--ink);border-radius:14px;padding:2px 12px}
+details.old[open] summary::after{content:"Hide"}
+details.old summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.rail a.done{border-right-style:solid}
+.rail a.done b::after{content:" ✓"}
+.amt{flex:none;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.2;min-width:62px;text-align:center}
+.amt b{font-size:20px;font-weight:800}
+.btl.sm{width:18px;height:28px;border-width:1.5px;border-radius:5px 5px 3px 3px;margin-bottom:2px}
+.btl.sm::before{left:5px;right:5px;height:4px;border-width:1.5px}
+/* S2b pieces */
+.xbtn{width:36px;height:36px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.res{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1.5px solid var(--ink)}
+.res .nm{flex:1;line-height:1.25;font-size:14px}
+.res .nm small{display:block;font-size:13px}
+.res .img{width:36px!important;height:36px!important}
+.radio{flex:none;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.radio.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.lvl{display:flex;align-items:center;gap:26px;border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px}
+.btl.lg{width:46px;height:84px;border-radius:12px 12px 6px 6px;overflow:visible}
+.btl.lg::before{left:12px;right:12px;height:9px;top:-11px;border:2px solid var(--ink)}
+.btl.lg i{border-radius:0 0 4px 4px}
+.handle{position:absolute;left:-10px;right:-10px;bottom:50%;height:0;border-top:2.5px solid var(--ink)}
+.handle::after{content:"";position:absolute;right:-6px;top:-8px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:2.5px solid var(--ink)}
+.scale{display:flex;flex-direction:column;justify-content:space-between;height:84px;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--ink);border-radius:16px;padding:3px 12px;font-size:14px;font-weight:700}
+.chip.on{background:var(--ink);color:var(--bg)}
+#s2 .item{padding:14px 12px;gap:12px}
+#s2 .item .img{width:60px!important;height:60px!important;border-radius:10px}
+#s2 .item .nm b{font-size:15px}
+#s2 .item .nm small{margin-top:2px}
+#s2 .body{gap:14px}
+#s2b .btl.lg{width:64px;height:128px;border-width:2.5px;border-radius:16px 16px 8px 8px}
+#s2b .btl.lg::before{left:18px;right:18px;height:12px;top:-14px;border-width:2.5px}
+#s2b .scale{height:132px;margin-top:20px}
+#s2b .gauge{flex:none;display:block}
+#s2b .lvl{padding:10px 16px 8px;gap:20px}
+#s2b .handle::after{width:18px;height:18px;top:-11px;right:-9px}
+#s2b .res{padding:9px 0}
+#s2b .res .img{width:42px!important;height:42px!important}
+#s2b .chip{padding:8px 16px;font-size:15px;border-radius:20px}
+#s2b .body{gap:12px;padding-bottom:6px}
+/* S3 pieces */
+.use{display:flex;align-items:center;gap:12px;border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px}
+.use.set{border-width:2.5px}
+.use .nm{flex:1;line-height:1.25}
+.use .nm b{font-size:15px}
+.use .nm small{display:block;font-size:13px;margin-top:2px}
+.use .img{width:48px!important;height:48px!important}
+.ph{flex:none;width:48px;height:48px;border:1.5px dashed var(--ink);border-radius:8px}
+.chev{flex:none}
+.skip{font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+/* S3 v2 */
+.cb{flex:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center}
+.cb.on{background:var(--ink)}
+.sh{border:1.5px solid var(--ink);border-radius:12px;padding:0 12px}
+.sh.on{border-width:2.5px}
+.shr{display:flex;align-items:center;gap:12px;min-height:46px}
+.shr b{flex:1;font-size:15px}
+.brand{font-size:13px;font-weight:700;border:1.5px solid var(--ink);border-radius:14px;padding:2px 10px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;font-size:14px;font-weight:700;text-align:center}
+.seg span{padding:6px 0}
+.seg span.on{background:var(--ink);color:var(--bg)}
+.seg span+span{border-left:1.5px solid var(--ink)}
+.dd{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--ink);border-radius:10px;height:40px;padding:0 10px;font-size:14px}
+.dd small{display:block;font-size:11px;font-weight:700;line-height:1.1}
+.exp{display:flex;flex-direction:column;gap:8px;padding:0 0 12px 34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* S3 v3 tiles + S3b */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;height:108px;border:1.5px solid var(--ink);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500}
+.tile.on{border-width:3px;font-weight:700}
+.tile .ck{position:absolute;top:9px;right:9px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center}
+.tile.on .ck{background:var(--ink);border-width:2px}
+.center{text-align:center}
+.pref{border:1.5px solid var(--ink);border-radius:14px;padding:17px 14px;display:flex;align-items:center;gap:12px}
+.pref .ico{flex:none;width:50px;height:50px;border:1.5px solid var(--ink);border-radius:10px;display:grid;place-items:center}
+.pref .nm{flex:1;line-height:1.25}
+.pref .nm b{font-size:15px}
+.pref .nm small{display:block;font-size:13px;margin-top:2px}
+.pref.set{border-width:2.5px}
+.scrim{position:absolute;inset:0;background-image:radial-gradient(#000 0.9px,transparent 1.1px);background-size:5px 5px;opacity:.55}
+.bsheet{position:absolute;left:0;right:0;bottom:0;top:272px;background:var(--bg);border-top:2.5px solid var(--ink);border-radius:26px 26px 0 0;padding:10px 20px 26px;display:flex;flex-direction:column;gap:12px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--ink);margin:0 auto 4px}
+.shhead{display:flex;align-items:center;gap:12px}
+.shhead .ico{flex:none;width:46px;height:46px;border-radius:12px;background:var(--ink);display:grid;place-items:center}
+.shhead .nm{flex:1;line-height:1.2}
+.shhead .nm b{font-size:18px}
+.shhead .nm small{display:block;font-size:13px;margin-top:2px}
+.link{font-size:14px;font-weight:700;text-align:center;text-decoration:underline;text-underline-offset:3px}
+/* S4 */
+.mode{border:1.5px solid var(--ink);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.mode.on{border-width:3px}
+.mode .mh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mode .mh b{font-size:18px}
+.mode p{margin:0;font-size:13px;line-height:1.35}
+.mode svg.ill{display:block;margin:2px auto 0}
+/* S4 v2 */
+.ord{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.orow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);border-radius:12px;padding:11px 12px;background:var(--bg);position:relative}
+.orow .num{width:18px;font-weight:800;font-size:14px;text-align:center}
+.orow .av{width:30px;height:30px;font-size:13px}
+.orow b{flex:1;font-size:15px}
+.orow.lift{border-width:2.5px;transform:translate(3px,-3px) rotate(-1.5deg);box-shadow:4px 4px 0 #000}
+.firsttag{font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:10px;padding:1px 7px;white-space:nowrap}
+.slot{height:4px;border-radius:2px;background:var(--ink);margin:-2px 30px}
+.buyers{display:flex;justify-content:space-around;padding:12px 0 8px}
+.buyer{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;position:relative}
+.buyer .av{width:62px;height:62px;font-size:20px}
+.buyer.on .av{background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.buyer.on b{font-weight:800}
+.buyer span:last-child{font-weight:500}
+.mode.min{padding:18px 16px}
+/* S4 v3 */
+.opt{border:1.5px solid var(--ink);border-radius:16px;padding:23px 16px;display:flex;flex-direction:column;gap:4px}
+.opt.on{border-width:3px;padding:21.5px 14.5px}
+.opt .oh{display:flex;align-items:center;gap:10px}
+.opt .oh b{flex:1;font-size:19px}
+.opt .oh svg{width:24px;height:24px}
+.opt p{margin:0;font-size:13px}
+.hr{border-top:1.5px solid var(--ink);margin:4px 0}
+.sub2{font-size:17px;font-weight:800;margin:0}
+.prow{display:flex;align-items:center;gap:12px;border:1.5px solid var(--ink);border-radius:12px;padding:0 12px;min-height:52px}
+.prow.on{border-width:3px;padding:0 10.5px}
+.prow .num{width:14px;font-weight:700}
+.prow .ini{width:16px;font-weight:800;text-align:center}
+.prow .nm{flex:1;line-height:1.2;font-size:15px}
+.prow .nm small{display:block;font-size:13px}
+.prow .avb{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
+/* S5 */
+.tog{flex:none;width:46px;height:28px;border-radius:14px;background:var(--ink);position:relative}
+.tog::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbox{border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px}
+#s5 .prow{min-height:60px}
+#s5 .body{gap:12px!important}
+.tbox small{display:block;font-size:12px;font-weight:700}
+.tbox b{font-size:20px;font-weight:800}
+/* S6 */
+.appic{flex:none;width:36px;height:36px;border:1.5px solid var(--ink);border-radius:10px;display:grid;place-items:center}
+.prev{border:1.5px dashed var(--ink);border-radius:14px;padding:18px 14px 20px;display:flex;flex-direction:column;gap:6px}
+.prev .bub{border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:15px;line-height:1.35}
+.prev .who{font-size:12px;font-weight:700;margin-left:4px}
+.prev .btns{display:flex;gap:6px;margin-top:2px}
+.prev .btns span{border:1.5px solid var(--ink);border-radius:16px;padding:4px 12px;font-size:13px;font-weight:700}
+/* S6 v3 + S7 */
+.hero{width:76px;height:76px;border:2px solid var(--ink);border-radius:20px;display:grid;place-items:center;margin:4px 0 2px}
+.hero.round{border-radius:50%;width:84px;height:84px;margin:0 auto}
+.hh{border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.hh small{font-size:13px}
+.hh .lk{display:flex;justify-content:space-between;align-items:center;border-top:1.5px dashed var(--ink);padding-top:8px;margin-top:4px;font-size:13px}
+.unf{border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;max-width:88%}
+.unf .ph2{height:84px;border-bottom:1.5px solid var(--ink);display:grid;place-items:center}
+.unf .tx{padding:8px 11px;font-size:13px;line-height:1.3}
+.unf .tx b{display:block;font-size:14px}
+.ctaic{display:flex;align-items:center;justify-content:center;gap:8px}
+.done{display:flex;align-items:center;gap:14px;padding:22px 0;border-bottom:1.5px solid var(--ink)}
+.done:last-child{border-bottom:0}
+.done .nm{flex:1;line-height:1.25}
+.done .nm b{font-size:15px}
+.done .nm small{display:block;font-size:13px}
+/* D1 */
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 0}
+.stack3{display:flex}
+.stack3 .av{width:27px;height:27px;font-size:11px;margin-left:-8px;background:var(--bg)}
+.stack3 .av:first-child{margin-left:0}
+.sec2{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800;margin-top:6px}
+.sec2 small{font-size:12px;font-weight:500}
+.next{border:1.5px solid var(--ink);border-radius:12px;padding:14px 14px;display:flex;flex-direction:column;gap:6px}
+.next.first{border-width:2.5px}
+.next .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.next .r1 b{font-size:15px}
+.next .r1 span{font-size:13px;white-space:nowrap}
+.bar{height:8px;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.fair{display:grid;grid-template-columns:58px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:15px;padding:3px 0}
+.fair .bar{height:12px}
+.fair b{font-weight:800}
+.fair span:last-child{text-align:right;font-weight:700}
+.rec{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1.5px solid var(--ink);font-size:14px}
+.rec:last-child{border-bottom:0}
+.rec .nm{flex:1;line-height:1.25}
+.rec .nm small{display:block;font-size:12px}
+.rec .img{width:42px!important;height:42px!important}
+.rec .amt2{font-weight:700;white-space:nowrap}
+/* J1 + C1 */
+.url{margin:6px auto 0;width:max-content;border:1.5px solid var(--ink);border-radius:12px;padding:3px 14px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+.grp{display:flex;justify-content:center;margin-top:6px}
+.grp .av{width:52px;height:52px;font-size:18px;margin-left:-12px;background:var(--bg)}
+.grp .av:first-child{margin-left:0}
+.what{border:1.5px solid var(--ink);border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.what div{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.3}
+.what svg{flex:none;margin-top:2px}
+.chhead{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 8px;border-bottom:1.5px solid var(--ink)}
+.chhead .av{width:36px;height:36px;font-size:13px}
+.chhead b{font-size:13px}
+.thread{flex:1;display:flex;flex-direction:column;gap:7px;padding:10px 12px;font-size:14px;line-height:1.32}
+.mb{max-width:80%;padding:8px 12px;border-radius:18px;border:1.5px solid var(--ink)}
+.mb.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:18px 18px 4px 18px}
+.mb.them{border-radius:18px 18px 18px 4px}
+.mb.bot{border-width:2.5px;border-radius:18px 18px 18px 4px;max-width:88%}
+.from{font-size:11px;font-weight:700;margin:0 0 -4px 10px}
+.from.r{align-self:flex-end;margin:0 10px -4px 0}
+.sysl{text-align:center;font-size:12px}
+.lcard{align-self:flex-end;width:68%;border:1.5px solid var(--ink);border-radius:16px;overflow:hidden}
+.lcard .ph2{height:58px;border-bottom:1.5px solid var(--ink);display:grid;place-items:center}
+.lcard .tx{padding:6px 10px;font-size:12px;line-height:1.3}
+.lcard .tx b{display:block;font-size:13px}
+.chips2{display:flex;gap:6px;margin-top:7px}
+.chips2 span{border:1.5px solid var(--ink);border-radius:14px;padding:2px 10px;font-size:12px;font-weight:700}
+.inbar{display:flex;align-items:center;gap:8px;padding:8px 12px 24px}
+.inbar .f{flex:1;height:34px;border:1.5px solid var(--ink);border-radius:17px;padding:0 12px;display:flex;align-items:center;font-size:13px}
+.inbar .plus2{width:30px;height:30px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:18px}
+.avw{position:relative;flex:none}
+.live{position:absolute;right:-2px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--bg)}
+/* D2 */
+.big2{font:800 26px/1.1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;margin:0}
+.meter2{height:16px;border:2px solid var(--ink);border-radius:9px;overflow:hidden}
+.meter2 i{display:block;height:100%;background:var(--ink)}
+.hist{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1.5px solid var(--ink);font-size:15px}
+.hist:last-child{border-bottom:0}
+.kv{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;font-size:15px}
+/* C2 */
+.reply4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.reply4 span{border:1.5px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink)}
+.usual{display:flex;gap:8px;align-items:center;border-top:1.5px dashed var(--ink);margin-top:8px;padding-top:8px;font-size:13px}
+.usual .img{width:34px!important;height:34px!important}
+.why{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-top:6px}
+/* C2 v2 */
+.ncard{border:2.5px solid var(--ink);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.3}
+.ncard .nt{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
+.ncard .hr{margin:4px 0}
+.shop{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:flex;align-items:center;gap:5px}
+.pill1{height:42px;border-radius:21px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;margin-top:4px}
+.pill2{height:42px;border-radius:21px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px}
+.more{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;padding:6px 0}
+.mopt{display:flex;align-items:center;gap:10px;padding:11px 2px;font-size:15px}
+.mopt span{flex:1}
+/* notes */
+.notes{list-style:none;margin:0;padding:0;counter-reset:n}
+.notes li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1.5px solid var(--ink)}
+.notes li:first-child{padding-top:4px}
+.notes .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+.notes b{display:block;font-size:17px;margin-bottom:2px}
+.notes p{margin:0;max-width:56ch}
+.ask{margin-top:26px;border:2px solid var(--ink);padding:16px 18px;border-radius:4px}
+.ask h3{margin:0 0 6px;font-size:18px}
+.ask ul{margin:0;padding-left:20px}
+.ask li{margin:4px 0}
+.meta{margin-top:18px;font-size:14px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+@media(max-width:400px){.phone{transform:scale(.86);transform-origin:top center;margin-bottom:-106px}}
+
+/* prototype shell */
+body{margin:0}
+.pt{max-width:1100px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:start}
+.pt h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.pt .sub{font-size:14px;margin:0 0 18px}
+.tabs{display:flex;border:2px solid #000;border-radius:12px;overflow:hidden;margin-bottom:18px}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:10px 6px;border:0;background:#fff;color:#000;cursor:pointer}
+.tabs button+button{border-left:2px solid #000}
+.tabs button.on{background:#000;color:#fff}
+.tasks{display:flex;flex-direction:column;gap:8px}
+.tasks button{font:inherit;text-align:left;border:1.5px solid #000;border-radius:12px;background:#fff;color:#000;padding:10px 12px;cursor:pointer;line-height:1.3}
+.tasks button b{display:block;font-size:14px}
+.tasks button span{font-size:12.5px}
+.tasks button.on{border-width:3px;padding:8.5px 10.5px}
+.ctl{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.ctl button{font:inherit;font-size:13px;font-weight:700;border:1.5px solid #000;border-radius:999px;background:#fff;color:#000;padding:7px 14px;cursor:pointer}
+.ctl label{font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.stagep{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plat{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid #000;border-radius:999px;padding:5px 14px}
+.prompt{max-width:420px;text-align:center;font-size:15px;line-height:1.4;margin:0;min-height:42px}
+.done{display:none;align-items:center;gap:10px;border:2.5px solid #000;border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px}
+.done.show{display:flex}
+.done button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;background:#000;color:#fff;padding:7px 14px;cursor:pointer}
+.phone>div{height:100%}
+.hs{cursor:pointer}
+#host .scr{cursor:default}
+.hints .hs,.flash .hs{outline:2.5px dashed #000;outline-offset:2px}
+.foot2{font-size:12px;margin-top:20px;line-height:1.5}
+@media(max-width:820px){.pt{grid-template-columns:1fr}.side{order:2}}
+</style>
+</head>
+<body>
+<div class="pt">
+<div class="side">
+<h1>Stocked prototype</h1>
+<p class="sub">Clickable wireframes for user testing. Pick a platform, then a task.</p>
+<div class="tabs" role="tablist"><button data-p="app" class="on">Stocked app</button><button data-p="msg">iMessage</button></div>
+<div class="tasks" id="tasks"></div>
+<div class="ctl"><button id="back">Back</button><button id="restart">Restart task</button><label><input type="checkbox" id="hints"> Show tap areas</label></div>
+<p class="foot2">Tap anywhere that isn't wired and the tap areas flash briefly.</p>
+</div>
+<div class="stagep">
+<span class="plat" id="plat">Stocked app</span>
+<p class="prompt" id="prompt"></p>
+<div class="phone" id="phone"><div id="host"></div></div>
+<div class="done" id="done"><span>Task complete</span><button id="next">Next task</button></div>
+</div>
+</div>
+<template id="t-S1" data-sec="s1" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span style="width:36px"></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i></i><i></i><i></i></div>
+<div class="body" style="gap:14px;padding-top:24px">
+<h3 class="ttl">Start your household</h3>
+<span class="lbl" style="margin-top:4px">Household name</span>
+<div class="field big" style="height:74px;font-size:25px;border-width:3px"><span>4B Roommates</span></div>
+<span class="lbl" style="margin-top:18px">Roommates</span>
+<div class="person" style="padding:12px 12px"><span class="av you">M</span><span class="who"><b>Maya</b></span><span class="tag" style="display:flex;align-items:center;gap:5px">You</span></div>
+<div class="add" style="height:64px;border-style:solid;margin-top:10px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15 V4 M7.5 8.5 L12 4 L16.5 8.5 M5 13 V19 H19 V13" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Share invitation</div>
+<span class="skip" style="font-size:14px;text-align:center">Copy invitation link</span>
+<p class="small" style="margin:6px 0 0;text-align:center">Roommates join with one tap. No app needed.<br>They'll appear here as they join.</p>
+</div>
+<div class="foot" style="padding-top:8px;gap:10px"><div class="cta">Next</div><div class="home"></div></div>
+</div></template>
+<template id="t-S1b" data-sec="s1b" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span style="width:36px"></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i></i><i></i><i></i></div>
+<div class="body" style="gap:12px;padding-top:16px">
+<h3 class="ttl">Start your household</h3>
+<span class="lbl" style="margin-top:4px">Household name</span>
+<div class="field big" style="height:74px;font-size:25px;border-width:3px"><span>4B Roommates</span></div>
+<span class="lbl" style="margin-top:8px">Roommates</span>
+<div class="person" style="padding:8px 12px"><span class="avw"><span class="av you">M</span></span><span class="who"><b>Maya</b></span><span class="tag" style="display:flex;align-items:center;gap:5px">You</span></div><div class="person" style="padding:8px 12px"><span class="avw"><span class="av">J</span></span><span class="who"><b>Jordan</b></span><em style="font-size:14px;font-style:italic">Joined</em></div><div class="person" style="padding:8px 12px"><span class="avw"><span class="av">P</span></span><span class="who"><b>Priya</b></span><em style="font-size:14px;font-style:italic">Joined</em></div>
+<div class="add" style="height:56px;border-style:solid"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15 V4 M7.5 8.5 L12 4 L16.5 8.5 M5 13 V19 H19 V13" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Share invitation</div>
+<span class="skip" style="font-size:14px;text-align:center">Copy invitation link</span>
+</div>
+<div class="foot" style="padding-top:8px;gap:10px"><p style="margin:0;align-self:flex-start;font-size:12px">Roommates join with one tap. No app needed.</p><div class="cta">Next</div><div class="home"></div></div>
+</div></template>
+<template id="t-S2" data-sec="s2" data-plat="app"><div class="scr">
+<div class="notch"></div>
+<div class="sbar"><span>9:41</span><span>5G <i></i></span></div>
+<div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div>
+<div class="prog" aria-label="Step 2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+<div class="body">
+<h3 class="ttl">What do you already have?</h3>
+<div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5" fill="none" stroke="#000" stroke-width="2"/><path d="M12 12 L16.5 16.5" stroke="#000" stroke-width="2"/></svg><span>Search a product</span></div>
+<div class="sec"><span>In the cupboard</span><span>3 items</span></div>
+<div class="item"><span class="img" aria-label="Product image"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><div class="nm"><b>Dawn dish soap</b><small>19.4 oz</small><small>From Jordan</small></div><div class="amt"><span class="btl sm"><i></i></span><span>About half</span></div></div>
+<div class="item"><span class="img" aria-label="Product image"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><div class="nm"><b>Charmin Mega</b><small>12-pack</small><small>From Maya</small></div><div class="amt"><b>3</b><span>rolls left</span></div></div>
+<div class="item"><span class="img" aria-label="Product image"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><div class="nm"><b>Glad trash bags</b><small>40 count</small><small>From Priya</small></div><div class="amt"><b>20</b><span>bags left</span></div></div>
+<p class="small" style="margin:0">Estimates get sharper after a few restocks.</p>
+</div>
+<div class="foot"><div class="cta">Next</div><div class="home"></div></div>
+</div></template>
+<template id="t-S2b" data-sec="s2b" data-plat="app"><div class="scr">
+<div class="notch"></div>
+<div class="sbar"><span>9:41</span><span>5G <i></i></span></div>
+<div class="top"><span class="xbtn" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Add an item</b><span style="width:36px"></span></div>
+<div class="body" style="gap:10px;padding-top:14px">
+<div class="search" style="border-width:2.5px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5" fill="none" stroke="#000" stroke-width="2"/><path d="M12 12 L16.5 16.5" stroke="#000" stroke-width="2"/></svg><span>dish so<span class="caret" style="display:inline-block;width:1.5px;height:18px;background:#000;vertical-align:middle;margin-left:1px"></span></span></div>
+<div>
+<div class="res"><span class="img" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Dawn dish soap</b><small>19.4 oz</small></span><span class="radio on"></span></div>
+<div class="res"><span class="img" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Dawn dish soap</b><small>28 oz</small></span><span class="radio"></span></div>
+<div class="res"><span class="img" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Seventh Generation</b><small>19 oz</small></span><span class="radio"></span></div>
+</div>
+<span class="lbl" style="margin:4px 0 -4px">How much is left?</span>
+<div class="lvl"><svg class="gauge" width="108" height="156" viewBox="0 0 108 156" aria-label="Bottle level, about half, drag the handle">
+<defs><clipPath id="bclip"><rect x="5" y="20" width="66" height="132" rx="17"/></clipPath>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="2.2"/></pattern></defs>
+<rect x="24" y="5" width="28" height="15" rx="4" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<rect x="5" y="86" width="66" height="70" fill="url(#hatch)" clip-path="url(#bclip)"/>
+<rect x="5" y="20" width="66" height="132" rx="17" fill="none" stroke="#000" stroke-width="2.5"/>
+<line x1="5" y1="86" x2="72" y2="86" stroke="#000" stroke-width="3"/>
+<rect x="71" y="62" width="34" height="48" rx="17" fill="#000"/>
+<path d="M81 75 L88 69 L95 75 M81 97 L88 103 L95 97" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="82" y1="83.5" x2="94" y2="83.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><line x1="82" y1="88.5" x2="94" y2="88.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+</svg><span class="scale"><span>Full</span><b style="font-size:17px">About half</b><span>Empty</span></span></div>
+<span class="lbl" style="margin:2px 0 -4px">Who brought it?</span>
+<div class="chips"><span class="chip">Maya</span><span class="chip on">Jordan</span><span class="chip">Priya</span></div>
+</div>
+<div class="foot"><div class="cta">Add to cupboard</div><div class="home"></div></div>
+</div></template>
+<template id="t-S3" data-sec="s3" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+<div class="body" style="gap:10px;padding-top:14px">
+<h3 class="ttl">Your shared essentials</h3>
+<p class="small" style="margin:-4px 0 2px">Choose everything you buy together.</p>
+<div class="tiles"><div class="tile on"><span class="ck"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5 L4.5 8.5 L11 1.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" fill="none" stroke="#000" stroke-width="2"/><ellipse cx="13" cy="6" rx="8" ry="3" fill="none" stroke="#000" stroke-width="2"/><path d="M21 14 L27 14 L27 27 L21 22" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg><span>Toilet paper</span></div><div class="tile on"><span class="ck"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5 L4.5 8.5 L11 1.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/><rect x="4" y="14" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/><rect x="4" y="21" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/></svg><span>Paper towels</span></div><div class="tile on"><span class="ck"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5 L4.5 8.5 L11 1.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5 C12 5 5 13 5 18 a7 7 0 0 0 14 0 C19 13 12 5 12 5Z" fill="none" stroke="#000" stroke-width="2"/><path d="M23 12 C23 12 19 17 19 20 a4 4 0 0 0 8 0 C27 17 23 12 23 12Z" fill="none" stroke="#000" stroke-width="2"/></svg><span>Dish soap</span></div><div class="tile on"><span class="ck"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5 L4.5 8.5 L11 1.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg></span><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9 L26 9 M12 9 L12 5 L20 5 L20 9 M8 9 L10 27 L22 27 L24 9" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 14 L14 23 M18.5 14 L18 23" stroke="#000" stroke-width="2"/></svg><span>Trash bags</span></div><div class="tile"><span class="ck"></span><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 5 L5 9 L7 15 L10 14 L10 27 L22 27 L22 14 L25 15 L27 9 L21 5 Q16 9 11 5Z" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg><span>Laundry pods</span></div><div class="tile"><span class="ck"></span><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 16 L10 8 a2 2 0 0 1 4 0 L14 15 M14 14 L14 6 a2 2 0 0 1 4 0 L18 15 M18 14 L18 8 a2 2 0 0 1 4 0 L22 18 C22 24 19 28 15 28 C11 28 9 25 7 21 L5 17 a2 2 0 0 1 3.5 -2 L10 18" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Hand soap</span></div></div>
+<div class="add" style="height:44px"><span class="plus">+</span>Add another item</div>
+</div>
+<div class="foot" style="padding-top:6px"><p class="small center" style="margin:0">You can always add more items later.</p><div class="cta">Next</div><div class="home"></div></div>
+</div></template>
+<template id="t-S3b" data-sec="s3b" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+<div class="body" style="gap:10px;padding-top:14px">
+<h3 class="ttl">Any preferences?</h3>
+<p class="small" style="margin:-4px 0 2px">Optional. Tap an item to pick a brand and size.</p>
+<div class="pref set"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" fill="none" stroke="#000" stroke-width="2"/><ellipse cx="13" cy="6" rx="8" ry="3" fill="none" stroke="#000" stroke-width="2"/><path d="M21 14 L27 14 L27 27 L21 22" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nm"><b>Toilet paper</b><small>Charmin · 12 mega rolls</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div><div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/><rect x="4" y="14" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/><rect x="4" y="21" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/></svg></span><span class="nm"><b>Paper towels</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div><div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5 C12 5 5 13 5 18 a7 7 0 0 0 14 0 C19 13 12 5 12 5Z" fill="none" stroke="#000" stroke-width="2"/><path d="M23 12 C23 12 19 17 19 20 a4 4 0 0 0 8 0 C27 17 23 12 23 12Z" fill="none" stroke="#000" stroke-width="2"/></svg></span><span class="nm"><b>Dish soap</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div><div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9 L26 9 M12 9 L12 5 L20 5 L20 9 M8 9 L10 27 L22 27 L24 9" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 14 L14 23 M18.5 14 L18 23" stroke="#000" stroke-width="2"/></svg></span><span class="nm"><b>Trash bags</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div>
+</div>
+<div class="foot" style="gap:12px"><div class="cta">Next</div><span class="skip">Skip, any brand is fine</span><div class="home"></div></div>
+</div></template>
+<template id="t-S3bp" data-sec="s3b" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+<div class="body" style="gap:10px;padding-top:14px">
+<h3 class="ttl">Any preferences?</h3>
+<p class="small" style="margin:-4px 0 2px">Optional. Tap an item to pick a brand and size.</p>
+<div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" fill="none" stroke="#000" stroke-width="2"/><ellipse cx="13" cy="6" rx="8" ry="3" fill="none" stroke="#000" stroke-width="2"/><path d="M21 14 L27 14 L27 27 L21 22" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nm"><b>Toilet paper</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div><div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/><rect x="4" y="14" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/><rect x="4" y="21" width="24" height="5" rx="2.5" fill="none" stroke="#000" stroke-width="2"/></svg></span><span class="nm"><b>Paper towels</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div><div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5 C12 5 5 13 5 18 a7 7 0 0 0 14 0 C19 13 12 5 12 5Z" fill="none" stroke="#000" stroke-width="2"/><path d="M23 12 C23 12 19 17 19 20 a4 4 0 0 0 8 0 C27 17 23 12 23 12Z" fill="none" stroke="#000" stroke-width="2"/></svg></span><span class="nm"><b>Dish soap</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div><div class="pref"><span class="ico"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9 L26 9 M12 9 L12 5 L20 5 L20 9 M8 9 L10 27 L22 27 L24 9" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 14 L14 23 M18.5 14 L18 23" stroke="#000" stroke-width="2"/></svg></span><span class="nm"><b>Trash bags</b><small>Any brand · Any size</small></span><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#000" stroke-width="2"/></svg></div>
+</div>
+<div class="scrim"></div>
+<div class="bsheet">
+<div class="grab"></div>
+<div class="shhead"><span class="ico"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="13" cy="6" rx="8" ry="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M21 14 L27 14 L27 27 L21 22" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nm"><b>Toilet paper</b><small>Purchase preferences</small></span><span class="x"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span></div>
+<div class="search" style="border-width:2.5px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5" fill="none" stroke="#000" stroke-width="2"/><path d="M12 12 L16.5 16.5" stroke="#000" stroke-width="2"/></svg><span>charmin 12<span style="display:inline-block;width:1.5px;height:18px;background:#000;vertical-align:middle;margin-left:1px"></span></span></div>
+<div>
+<div class="res"><span class="img" aria-hidden="true" style="width:40px!important;height:40px!important"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Charmin Ultra Soft</b><small>12 mega rolls</small></span><span class="radio on"></span></div>
+<div class="res"><span class="img" aria-hidden="true" style="width:40px!important;height:40px!important"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Charmin Ultra Strong</b><small>12 mega rolls</small></span><span class="radio"></span></div>
+<div class="res" style="border-bottom:0"><span class="img" aria-hidden="true" style="width:40px!important;height:40px!important"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Charmin Essentials</b><small>12 rolls</small></span><span class="radio"></span></div>
+</div>
+<div class="cta" style="margin-top:auto">Save preference</div>
+<span class="link">Reset to any brand and size</span>
+</div>
+</div></template>
+<template id="t-S4r" data-sec="s4" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="body" style="gap:10px;padding-top:14px"><h3 class="ttl" style="font-size:25px">How will you buy?</h3><p class="small" style="margin:-4px 0 2px">Pick how your household shares purchases.</p>
+<div class="opt on"><div class="oh"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7 A7 7 0 0 0 4 6 M4 13 A7 7 0 0 0 16 14" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M16 2.5 L16 7 L11.5 7 M4 17.5 L4 13 L8.5 13" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Take turns</b><span class="radio on"></span></div></div><div class="opt"><div class="oh"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5 L14 3 L14 6" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="6" width="14" height="11" rx="2" fill="none" stroke="#000" stroke-width="2"/><rect x="11" y="9.5" width="6" height="4" rx="1" fill="none" stroke="#000" stroke-width="2"/></svg><b>One buyer</b><span class="radio"></span></div></div><div class="hr"></div><p class="sub2">Set the rotation order</p><p class="small" style="margin:-6px 0 0">Drag to rearrange who buys first.</p>
+<div class="prow"><span class="num">1</span><span class="ini">J</span><span class="nm">Jordan<small>Goes first</small></span><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.8" fill="#000"/><circle cx="3" cy="9" r="1.8" fill="#000"/><circle cx="3" cy="15" r="1.8" fill="#000"/><circle cx="9" cy="3" r="1.8" fill="#000"/><circle cx="9" cy="9" r="1.8" fill="#000"/><circle cx="9" cy="15" r="1.8" fill="#000"/></svg></div>
+<div class="prow"><span class="num">2</span><span class="ini">M</span><span class="nm">Maya</span><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.8" fill="#000"/><circle cx="3" cy="9" r="1.8" fill="#000"/><circle cx="3" cy="15" r="1.8" fill="#000"/><circle cx="9" cy="3" r="1.8" fill="#000"/><circle cx="9" cy="9" r="1.8" fill="#000"/><circle cx="9" cy="15" r="1.8" fill="#000"/></svg></div>
+<div class="prow"><span class="num">3</span><span class="ini">P</span><span class="nm">Priya</span><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.8" fill="#000"/><circle cx="3" cy="9" r="1.8" fill="#000"/><circle cx="3" cy="15" r="1.8" fill="#000"/><circle cx="9" cy="3" r="1.8" fill="#000"/><circle cx="9" cy="9" r="1.8" fill="#000"/><circle cx="9" cy="15" r="1.8" fill="#000"/></svg></div></div><div class="foot" style="padding-top:8px;gap:10px"><p style="margin:0;align-self:flex-start;font-size:12px">You can change this anytime.</p><div class="cta">Next</div><div class="home"></div></div></div></template>
+<template id="t-S4d" data-sec="s4" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Stocked</b><span style="width:36px"></span></div><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="body" style="gap:10px;padding-top:14px"><h3 class="ttl" style="font-size:25px">How will you buy?</h3><p class="small" style="margin:-4px 0 2px">Pick how your household shares purchases.</p>
+<div class="opt"><div class="oh"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7 A7 7 0 0 0 4 6 M4 13 A7 7 0 0 0 16 14" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M16 2.5 L16 7 L11.5 7 M4 17.5 L4 13 L8.5 13" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Take turns</b><span class="radio"></span></div></div><div class="opt on"><div class="oh"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5 L14 3 L14 6" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="6" width="14" height="11" rx="2" fill="none" stroke="#000" stroke-width="2"/><rect x="11" y="9.5" width="6" height="4" rx="1" fill="none" stroke="#000" stroke-width="2"/></svg><b>One buyer</b><span class="radio on"></span></div></div><div class="hr"></div><p class="sub2">Who will buy?</p><p class="small" style="margin:-6px 0 0">Choose your household's designated buyer.</p>
+<div class="prow"><span class="avb">J</span><span class="nm">Jordan</span><span class="radio"></span></div>
+<div class="prow on"><span class="avb">M</span><span class="nm"><b>Maya</b></span><span class="radio on"></span></div>
+<div class="prow"><span class="avb">P</span><span class="nm">Priya</span><span class="radio"></span></div></div><div class="foot" style="padding-top:8px;gap:10px"><p style="margin:0;align-self:flex-start;font-size:12px">You can change this anytime.</p><div class="cta">Next</div><div class="home"></div></div></div></template>
+<template id="t-S7" data-sec="s7" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div>
+<div class="body" style="gap:8px;padding-top:40px;text-align:center">
+<span class="hero round"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#000" stroke-width="2" fill="none"/><path d="M7.5 12.5 L10.5 15.5 L16.5 9" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<h3 class="ttl" style="font-size:26px;margin-top:10px">You're all stocked up!</h3>
+<p class="small" style="margin:0 0 8px">Your household is set up and ready to go.</p>
+<div style="text-align:left">
+<div class="done"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19 C3 15 6 13.5 9 13.5 C12 13.5 15 15 15 19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="8.5" r="2.6" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13.5 C19 13.5 21 15 21 18.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>4B Roommates</b><small>Everyone joined</small></span><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#000" stroke-width="2.2" fill="none"/></svg></div>
+<div class="done"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11 H20 M10 7 H14 M10 15 H14" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>3 items in the cupboard</b><small>Starting amounts set</small></span><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#000" stroke-width="2.2" fill="none"/></svg></div>
+<div class="done"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5Z M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>4 shared essentials</b><small>Preferences saved</small></span><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#000" stroke-width="2.2" fill="none"/></svg></div>
+<div class="done"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7 A7 7 0 0 0 4 6 M4 13 A7 7 0 0 0 16 14 M16 2.5 L16 7 L11.5 7 M4 17.5 L4 13 L8.5 13" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm"><b>Take turns</b><small>Jordan goes first</small></span><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#000" stroke-width="2.2" fill="none"/></svg></div>
+</div></div>
+<div class="foot" style="padding-top:8px"><div class="cta">Go to my household</div><div class="home"></div></div>
+</div></template>
+<template id="t-D1" data-sec="d1" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div>
+<div class="dhead"><div><h3 class="ttl" style="font-size:24px;white-space:nowrap">4B Roommates</h3></div><div style="display:flex;align-items:center;gap:10px"><span class="stack3"><span class="av you" style="background:#000;color:#fff">M</span><span class="av">J</span><span class="av">P</span></span><svg width="24" height="24" viewBox="0 0 24 24" aria-label="Settings" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div></div>
+<div class="body" style="gap:14px;padding-top:16px">
+<div class="sec2"><span>Coming up next</span></div>
+<div class="next first"><div class="r1"><b>Toilet paper</b><span>~ Dec 18</span></div><div class="bar"><i style="width:22%"></i></div><span style="font-size:13px">Priya's turn</span></div>
+<div class="next"><div class="r1"><b>Dish soap</b><span>~ Dec 22</span></div><div class="bar"><i style="width:35%"></i></div><span style="font-size:13px">Jordan's turn</span></div>
+<div class="sec2"><span>Fairness, this semester</span></div>
+<div class="fair"><span><b>Maya</b></span><span class="bar"><i style="width:68%"></i></span><span>$72</span></div><div class="fair"><span>Jordan</span><span class="bar"><i style="width:66%"></i></span><span>$70</span></div><div class="fair"><span>Priya</span><span class="bar"><i style="width:67%"></i></span><span>$71</span></div>
+
+<div class="sec2"><span>Recently purchased</span><small style="text-decoration:underline;text-underline-offset:3px;font-weight:700">See all</small></div>
+<div><div class="rec"><span class="img" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Bounty paper towels</b><small>Priya · Dec 14 · online</small></span><span class="amt2">$12</span></div><div class="rec"><span class="img" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Charmin Mega, 12-pack</b><small>Jordan · Dec 2 · in store</small></span><span class="amt2">$16.49</span></div></div>
+</div>
+<div class="foot" style="padding:6px 20px 22px"><div class="home"></div></div>
+</div></template>
+<template id="t-D2" data-sec="d2" data-plat="app"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="top"><span class="back"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#000" stroke-width="2"/></svg></span><b style="font-size:15px">Toilet paper</b><span style="width:36px"></span></div>
+<div class="body" style="gap:14px;padding-top:20px">
+<div style="display:flex;gap:14px;align-items:center"><span class="img" aria-hidden="true" style="width:64px!important;height:64px!important;border-radius:12px"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span><span style="font-size:13px;display:block">Charmin Mega, 12-pack</span><span class="big2">Runs out around Thursday</span></span></div>
+<div class="meter2" style="margin-top:6px"><i style="width:18%"></i></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:-6px"><span>About 2 rolls left</span><span>Full</span></div>
+<div class="kv"><span>4B uses a 12-pack every</span><b>9 days</b></div>
+<div class="kv"><span>Next buyer</span><b>Jordan</b></div>
+<div class="kv"><span>Usual price</span><b>about $16</b></div>
+<span class="lbl" style="margin-top:10px">Last bought</span>
+<div><div class="hist"><span>Nov 16</span><span>Maya · $16.49</span></div><div class="hist"><span>Nov 8</span><span>Priya · $15.99</span></div><div class="hist"><span>Oct 30</span><span>Maya · $16.49</span></div><div class="hist"><span>Oct 21</span><span>Jordan · $16.49</span></div></div>
+</div>
+<div class="foot" style="padding-top:4px"><div class="home"></div></div>
+</div></template>
+<template id="t-C1" data-sec="j1" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div>
+<div class="thread">
+<span class="from r">Maya</span>
+<div class="mb me">Set this up so nobody has to be the reminder anymore</div>
+<div class="lcard"><div class="ph2"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19 C3 15 6 13.5 9 13.5 C12 13.5 15 15 15 19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="8.5" r="2.6" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13.5 C19 13.5 21 15 21 18.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><b>Join 4B Roommates on Stocked</b>stocked.app</div></div>
+<p class="sysl">Jordan joined Stocked</p>
+<span class="from">Stocked</span>
+<div class="mb bot">Hi 4B. Maya set me up to keep shared supplies stocked and fair. I'll post here only when something's running low.</div>
+<p class="sysl">Priya joined Stocked</p>
+<span class="from">Jordan</span>
+<div class="mb them">wait this is actually great</div>
+</div>
+<div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div>
+</div></template>
+<template id="t-J1" data-sec="j1" data-plat="web"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="url"><svg width="11" height="12" viewBox="0 0 12 13" aria-hidden="true"><rect x="1.5" y="5.5" width="9" height="6.5" rx="1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/><path d="M3.5 5.5 V4 a2.5 2.5 0 0 1 5 0 V5.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg>stocked.app/join</div>
+<div class="body" style="gap:12px;text-align:center;padding-top:10px;justify-content:center">
+<div class="grp"><span class="av" style="background:#000;color:#fff">M</span><span class="av">J</span><span class="av">P</span></div>
+<h3 class="ttl" style="font-size:26px;margin-top:6px">Join 4B Roommates</h3>
+<p class="small" style="margin:-4px 0 6px;font-size:15px">Maya invited you to share supplies.</p>
+<div class="what"><b style="font-size:15px">What Stocked does</b>
+<div><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></svg><span>Notices when shared things are running low</span></div>
+<div><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></svg><span>Takes turns on who buys, so it stays fair</span></div>
+<div><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></svg><span>Posts in your group chat. Nothing else to download</span></div></div>
+<div class="field" style="margin-top:10px;text-align:left;height:58px"><span><small style="display:block;font-size:11px;font-weight:700">Your name</small>Jordan</span></div>
+</div>
+<div class="foot" style="padding-top:8px"><div class="cta">Join 4B Roommates</div><div class="home"></div></div>
+</div></template>
+<template id="t-C2" data-sec="c2" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><p class="sysl">Tuesday 6:12 PM</p><span class="from">Jordan</span><div class="mb them">anyone want thai tonight</div><span class="from">Priya</span><div class="mb them">can't, library till 11. see you all sunday</div><p class="sysl">Wednesday 10:04 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="6" rx="8" ry="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14 L27 14 L27 27 L21 22" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Toilet paper is running low</div>
+<span>Likely to run out by Thursday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Charmin Mega 12-pack · ~$16</span>
+<span class="shop">Shop usual item <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 H20 V10 M20 4 L11 13 M18 14 V20 H4 V6 H10" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="pill2">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-C2m" data-sec="c2" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Priya</span><div class="mb them">see you all sunday</div><p class="sysl">Wednesday 10:04 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="6" rx="8" ry="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14 L27 14 L27 27 L21 22" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Toilet paper is running low</div>
+<span>Likely to run out by Thursday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Charmin Mega 12-pack · ~$16</span>
+<span class="shop">Shop usual item <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 H20 V10 M20 4 L11 13 M18 14 V20 H4 V6 H10" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="more">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 L6 1.5 L11 6.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hr" style="margin:0"></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 1 -1.1 1.8" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="0.6" fill="#000" stroke="#000" stroke-width="1.4"/></svg><span>Why me?</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L15 12 L5 19Z M19 5 V19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pass it on</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5Z M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>We have enough</span></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-W1" data-sec="w1" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Priya</span><div class="mb them">see you all sunday</div><p class="sysl">Wednesday 10:04 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="6" rx="8" ry="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14 L27 14 L27 27 L21 22" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Toilet paper is running low</div>
+<span>Likely to run out by Thursday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Charmin Mega 12-pack · ~$16</span>
+<span class="shop">Shop usual item <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 H20 V10 M20 4 L11 13 M18 14 V20 H4 V6 H10" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="more">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 L6 1.5 L11 6.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hr" style="margin:0"></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 1 -1.1 1.8" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="0.6" fill="#000" stroke="#000" stroke-width="1.4"/></svg><span>Why me?</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L15 12 L5 19Z M19 5 V19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pass it on</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5Z M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>We have enough</span></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div><div class="scrim"></div>
+<div class="bsheet" style="top:380px;gap:14px">
+<div class="grab"></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">Why you, this time</b><span class="x"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span></div>
+<p style="margin:0;font-size:15px">You've spent the least on shared supplies this month.</p>
+<div class="fair"><span>Maya</span><span class="bar"><i style="width:62%"></i></span><span>$31</span></div><div class="fair"><span>Priya</span><span class="bar"><i style="width:30%"></i></span><span>$15</span></div><div class="fair"><span><b>Jordan</b></span><span class="bar"><i style="width:0%"></i></span><span>$0</span></div>
+<div class="cta" style="margin-top:auto">Got it</div>
+</div></div></template>
+<template id="t-W2" data-sec="w2" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Priya</span><div class="mb them">see you all sunday</div><p class="sysl">Wednesday 10:04 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="6" rx="8" ry="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14 L27 14 L27 27 L21 22" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Toilet paper is running low</div>
+<span>Likely to run out by Thursday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Charmin Mega 12-pack · ~$16</span>
+<span class="shop">Shop usual item <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 H20 V10 M20 4 L11 13 M18 14 V20 H4 V6 H10" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg></span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="more">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 L6 1.5 L11 6.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hr" style="margin:0"></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 1 -1.1 1.8" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="0.6" fill="#000" stroke="#000" stroke-width="1.4"/></svg><span>Why me?</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L15 12 L5 19Z M19 5 V19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pass it on</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5Z M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>We have enough</span></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div><div class="scrim"></div>
+<div class="bsheet" style="top:330px;gap:14px">
+<div class="grab"></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">Log your purchase</b><span class="x"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span></div>
+<div class="prow" style="min-height:70px"><span class="img" aria-hidden="true" style="width:48px!important;height:48px!important"><svg viewBox="0 0 44 44"><path d="M0 0 L44 44 M44 0 L0 44" stroke="#000" stroke-width="1.2"/></svg></span><span class="nm"><b>Charmin Mega, 12-pack</b><small>Your usual</small></span><span class="skip" style="font-size:13px">Change</span></div>
+<div class="tbox" style="display:flex;justify-content:space-between;align-items:center"><span><small>Price</small><b>$16.49</b></span></div>
+<p style="margin:-6px 0 0;font-size:12px">Filled in from last time.</p>
+<div class="cta" style="margin-top:auto">Confirm</div>
+</div></div></template>
+<template id="t-C3" data-sec="w2" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Priya</span><div class="mb them">see you all sunday</div>
+<p class="sysl">Wednesday 10:04 AM</p><span class="from">Stocked</span><div class="ncard" style="gap:6px"><div class="nt" style="font-size:16px"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="16" height="20" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13" cy="6" rx="8" ry="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 14 L27 14 L27 27 L21 22" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Toilet paper</div><span style="display:flex;align-items:center;gap:6px;font-weight:700"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#000" stroke-width="2.4" fill="none"/></svg>Bought by Jordan · $16.49</span></div>
+<p class="sysl">Wednesday 6:40 PM</p>
+<span class="from">Stocked</span><div class="mb bot">Jordan restocked toilet paper. Next round is Priya's, around Dec 9.</div>
+<span class="from">Maya</span><div class="mb them">thank you!!</div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-C4a" data-sec="c4" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Jordan</span><div class="mb them">who took my charger</div>
+<p class="sysl">Friday 9:15 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="13" width="14" height="16" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 13 V9 H19 V13 M16 9 V5 H23" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dish soap is running low</div>
+<span>Likely to run out by Saturday.</span>
+<b style="font-size:15px">Priya, you're up next!</b>
+<div class="hr"></div>
+<span>Dawn Ultra, 2-pack · ~$9</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="pill2">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-C4s" data-sec="c4" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Jordan</span><div class="mb them">who took my charger</div>
+<p class="sysl">Friday 9:15 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="13" width="14" height="16" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 13 V9 H19 V13 M16 9 V5 H23" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dish soap is running low</div>
+<span>Likely to run out by Saturday.</span>
+<b style="font-size:15px">Priya, you're up next!</b>
+<div class="hr"></div>
+<span>Dawn Ultra, 2-pack · ~$9</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="pill2">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div><div class="scrim"></div>
+<div class="bsheet" style="top:500px;gap:14px">
+<div class="grab"></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">Pass it on?</b><span class="x"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span></div>
+<p style="margin:0;font-size:15px;line-height:1.4">Maya will be asked to grab dish soap this time. You'll be up first next round.</p>
+<div class="cta" style="margin-top:auto">Pass it on</div>
+</div></div></template>
+<template id="t-C4m" data-sec="c4" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><p class="sysl">Friday 9:15 AM</p><span class="from">Stocked</span><div class="ncard" style="gap:6px"><div class="nt" style="font-size:16px"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="13" width="14" height="16" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 13 V9 H19 V13 M16 9 V5 H23" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dish soap</div><span style="display:flex;align-items:center;gap:6px;font-weight:700"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7 H14 M9 2 L14 7 L9 12" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Priya passed it on</span></div>
+<span class="from">Priya</span><div class="mb them">exams this week, sorry!!</div>
+<p class="sysl">Friday 9:20 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="13" width="14" height="16" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 13 V9 H19 V13 M16 9 V5 H23" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dish soap</div>
+<b style="font-size:15px">Maya, can you grab this one?</b>
+<span>Priya's up first next round.</span>
+<div class="hr"></div>
+<span>Dawn Ultra, 2-pack · ~$9</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="pill2">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-W3a" data-sec="w3" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Maya</span><div class="mb them">landlord coming at 3</div>
+<p class="sysl">Saturday 11:02 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12 L24 12 L26 29 L6 29 Z" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 C12 6 14 4 16 7 C18 4 20 6 20 12" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trash bags are running low</div>
+<span>Likely to run out by Monday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Glad ForceFlex, 40 ct · ~$14</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="pill2">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-W3s" data-sec="w3" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Maya</span><div class="mb them">landlord coming at 3</div>
+<p class="sysl">Saturday 11:02 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12 L24 12 L26 29 L6 29 Z" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 C12 6 14 4 16 7 C18 4 20 6 20 12" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trash bags are running low</div>
+<span>Likely to run out by Monday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Glad ForceFlex, 40 ct · ~$14</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="pill2">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div><div class="scrim"></div>
+<div class="bsheet" style="top:450px;gap:14px">
+<div class="grab"></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">How many are left?</b><span class="x"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span></div>
+<div class="tbox"><small>Bags left</small><b>15<span style="display:inline-block;width:2px;height:22px;background:#000;margin-left:2px;vertical-align:-3px"></span></b></div>
+<p style="margin:-4px 0 0;font-size:14px">Should last until <b>Dec 28</b>.</p>
+<div class="cta" style="margin-top:auto">Update</div>
+</div></div></template>
+<template id="t-W3d" data-sec="w3" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Maya</span><div class="mb them">landlord coming at 3</div>
+<p class="sysl">Saturday 11:02 AM</p><span class="from">Stocked</span><div class="ncard" style="gap:6px"><div class="nt" style="font-size:16px"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12 L24 12 L26 29 L6 29 Z" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 C12 6 14 4 16 7 C18 4 20 6 20 12" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trash bags</div><span style="display:flex;align-items:center;gap:6px;font-weight:700"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#000" stroke-width="2.4" fill="none"/></svg>Jordan says we have enough</span><span>15 left, should last until Dec 28.</span></div>
+<span class="from">Jordan</span><div class="mb them">found a box under the sink lol</div>
+<span class="from">Maya</span><div class="mb them">nice</div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-C5" data-sec="c5" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Jordan</span><div class="mb them">is the dryer free</div>
+<p class="sysl">Sunday 2:30 PM</p><span class="from">Stocked</span><div class="ncard" style="gap:6px"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11 H25 L23 28 H9 Z" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11 V6 H22 V11" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Laundry pods</div>
+<span>Maya paid $24</span>
+<div class="hr" style="margin:4px 0"></div>
+<small style="font-size:13px">Your share</small>
+<b style="font-size:28px;line-height:1.1">$8.00</b>
+<small style="font-size:12px">2 of 3 settled</small>
+<div class="pill1" style="margin-top:4px">Pay Maya $8</div>
+<span style="text-align:center;font-size:14px;text-decoration:underline">View expense details</span></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-C5p" data-sec="c5" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Jordan</span><div class="mb them">is the dryer free</div>
+<p class="sysl">Sunday 2:30 PM</p><span class="from">Stocked</span><div class="ncard" style="gap:6px"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11 H25 L23 28 H9 Z" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11 V6 H22 V11" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="19" r="3.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Laundry pods</div>
+<span>Maya paid $24</span>
+<div class="hr" style="margin:4px 0"></div>
+<small style="font-size:13px">Your share</small>
+<b style="font-size:28px;line-height:1.1">$8.00</b>
+<small style="font-size:12px">2 of 3 settled</small>
+<div class="pill1" style="margin-top:4px">Pay Maya $8</div>
+<span style="text-align:center;font-size:14px;text-decoration:underline">View expense details</span></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div><div class="scrim"></div>
+<div class="bsheet" style="top:345px;gap:12px">
+<div class="grab"></div>
+<div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:20px">Pay your share</b><span class="x"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1 L11 11 M11 1 L1 11" stroke="#000" stroke-width="2"/></svg></span></div>
+<div style="text-align:center;line-height:1.35"><b style="font-size:34px;display:block">$8.00</b><span style="display:block">To Maya</span><small style="font-size:13px">Laundry pods</small></div>
+<div class="prow" style="min-height:52px"><span style="display:grid;place-items:center;width:28px;height:28px;border:1.5px solid #000;border-radius:7px;font-weight:700">V</span><span class="nm"><b>Venmo</b></span><span style="margin-left:auto"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5 L6.5 7 L1.5 12.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="prow" style="min-height:52px"><span style="display:grid;place-items:center;width:28px;height:28px;border:1.5px solid #000;border-radius:7px;font-weight:700">Z</span><span class="nm"><b>Zelle</b></span><span style="margin-left:auto"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5 L6.5 7 L1.5 12.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<div class="hr" style="margin:2px 0"></div>
+<div style="text-align:center;line-height:1.6"><span style="display:block;font-size:14px">Already paid?</span><b style="text-decoration:underline;font-size:14px">Record a payment</b></div>
+</div></div></template>
+<template id="t-C4x" data-sec="c4" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Jordan</span><div class="mb them">who took my charger</div>
+<p class="sysl">Friday 9:15 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="13" width="14" height="16" rx="3" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 13 V9 H19 V13 M16 9 V5 H23" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dish soap is running low</div>
+<span>Likely to run out by Saturday.</span>
+<b style="font-size:15px">Priya, you're up next!</b>
+<div class="hr"></div>
+<span>Dawn Ultra, 2-pack · ~$9</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="more">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 L6 1.5 L11 6.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hr" style="margin:0"></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 1 -1.1 1.8" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="0.6" fill="#000" stroke="#000" stroke-width="1.4"/></svg><span>Why me?</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L15 12 L5 19Z M19 5 V19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pass it on</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5Z M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>We have enough</span></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<template id="t-W3x" data-sec="w3" data-plat="msg"><div class="scr"><div class="notch"></div><div class="sbar"><span>9:41</span><span>5G <i></i></span></div><div class="chhead"><span class="av">4B</span><b>4B Roommates</b></div><div class="thread" style="justify-content:flex-end;gap:9px"><span class="from">Maya</span><div class="mb them">landlord coming at 3</div>
+<p class="sysl">Saturday 11:02 AM</p><span class="from">Stocked</span><div class="ncard"><div class="nt"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 12 L24 12 L26 29 L6 29 Z" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 C12 6 14 4 16 7 C18 4 20 6 20 12" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Trash bags are running low</div>
+<span>Likely to run out by Monday.</span>
+<b style="font-size:15px">Jordan, you're up next!</b>
+<div class="hr"></div>
+<span>Glad ForceFlex, 40 ct · ~$14</span>
+<div class="pill1"><svg width="14" height="12" viewBox="0 0 16 14" aria-hidden="true"><path d="M1.5 7.5 L6 12 L14.5 2" stroke="#fff" stroke-width="2.4" fill="none"/></svg>Mark as bought</div><div class="more">More options <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5 L6 1.5 L11 6.5" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="hr" style="margin:0"></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5 a2.6 2.6 0 1 1 3.6 2.4 c-0.8 0.4 -1.1 1 -1.1 1.8" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="0.6" fill="#000" stroke="#000" stroke-width="1.4"/></svg><span>Why me?</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L15 12 L5 19Z M19 5 V19" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pass it on</span></div>
+<div class="mopt"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5Z M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>We have enough</span></div></div></div><div class="inbar"><span class="plus2">+</span><span class="f">Message</span></div></div></template>
+<script>
+(()=>{
+const L={
+S1:[['.add','S1b'],['.skip','S1b'],['.cta','S1b']],
+S1b:[['.cta','S2']],
+S2:[['.back','S1b'],['.search','S2b'],['.cta','S3']],
+S2b:[['.xbtn','S2'],['.cta','S2']],
+S3:[['.back','S2'],['.cta','S3b']],
+S3b:[['.back','S3'],['.pref@0','S3bp'],['.cta','S4r'],['.skip','S4r']],
+S3bp:[['.back','S3b'],['.x','S3b'],['.scrim','S3b'],['.cta','S3b'],['.link','S3b']],
+S4r:[['.back','S3b'],['.opt:not(.on)','S4d'],['.cta','S7']],
+S4d:[['.back','S3b'],['.opt:not(.on)','S4r'],['.cta','S7']],
+S7:[['.cta','D1']],
+D1:[['.next','D2']],
+D2:[['.back','D1']],
+C1:[['.lcard','J1']],
+J1:[['.cta','C1']],
+C2:[['.pill2','C2m'],['.pill1','W2']],
+C2m:[['.more','C2'],['.mopt@0','W1'],['.pill1','W2']],
+W1:[['.x','C2m'],['.scrim','C2m'],['.cta','C2m']],
+W2:[['.x','C2'],['.scrim','C2'],['.cta','C3']],
+C4a:[['.pill2','C4x']],
+C4x:[['.more','C4a'],['.mopt@1','C4s']],
+C4s:[['.x','C4x'],['.scrim','C4x'],['.cta','C4m']],
+W3a:[['.pill2','W3x']],
+W3x:[['.more','W3a'],['.mopt@2','W3s']],
+W3s:[['.x','W3x'],['.scrim','W3x'],['.cta','W3d']],
+C5:[['.pill1','C5p']],
+C5p:[['.x','C5'],['.scrim','C5'],['.bsheet .prow','PAID'],['.bsheet b[style*="underline"]','PAID']]
+};
+const T={
+app:[
+ {n:'Set up a household',p:"You're Maya. Set up Stocked for your apartment and invite your roommates.",s:'S1',end:['D1']},
+ {n:'Check the dashboard',p:"You're Maya. Find out how much toilet paper is left and who buys it next.",s:'D1',end:['D2']}],
+msg:[
+ {n:'Join from the group chat',p:"You're Jordan. Maya shared a link in your group chat. Join the household.",s:'C1',end:['C1'],needs:'J1'},
+ {n:'Toilet paper nudge',p:"You're Jordan. Find out why it's your turn, then log that you bought toilet paper.",s:'C2',end:['C3']},
+ {n:'Pass on dish soap',p:"You're Priya. You can't buy dish soap this week. Pass it on.",s:'C4a',end:['C4m']},
+ {n:'We have enough',p:"You're Jordan. You found more trash bags. Tell Stocked there are 15 left.",s:'W3a',end:['W3d']},
+ {n:'Pay your share',p:"You're Jordan. Pay Maya back for the laundry pods.",s:'C5',end:['PAID']}]
+};
+const PL={app:'Stocked app',msg:'iMessage',web:'Web browser'};
+let plat='app',ti=0,hist=[],cur=null,seen=new Set();
+const $=id=>document.getElementById(id),host=$('host');
+function task(){return T[plat][ti]}
+function show(id,push=true){
+  if(id==='PAID'){ if(push&&cur)hist.push(cur); cur='PAID'; complete(); return }
+  const t=$('t-'+id); if(push&&cur&&cur!=='PAID')hist.push(cur);
+  cur=id; seen.add(id);
+  host.id=t.dataset.sec; host.innerHTML=t.innerHTML;
+  $('plat').textContent=PL[t.dataset.plat];
+  const scr=host.querySelector('.scr');
+  (L[id]||[]).forEach(([sel,to])=>{const [q,n]=sel.split('@');let els=[...scr.querySelectorAll(q)];if(n!==undefined)els=els.slice(+n,+n+1);els.forEach(el=>{el.classList.add('hs');el.dataset.to=to})});
+  const k=task(); $('done').classList.toggle('show',k.end.includes(id)&&(!k.needs||seen.has(k.needs)));
+}
+function complete(){ $('done').classList.add('show') }
+host.addEventListener('click',e=>{
+  const h=e.target.closest('.hs');
+  if(h){show(h.dataset.to);return}
+  const scr=host.querySelector('.scr'); if(!scr)return;
+  scr.classList.remove('flash'); void scr.offsetWidth; scr.classList.add('flash'); setTimeout(()=>scr.classList.remove('flash'),700);
+});
+function start(){const k=task();hist=[];cur=null;seen=new Set();$('prompt').textContent=k.p;show(k.s,false);
+  document.querySelectorAll('#tasks button').forEach((b,i)=>b.classList.toggle('on',i===ti));}
+function tasks(){ $('tasks').innerHTML=T[plat].map((k,i)=>`<button data-i="${i}"><b>${i+1}. ${k.n}</b><span>${k.p}</span></button>`).join('');
+  document.querySelectorAll('#tasks button').forEach(b=>b.onclick=()=>{ti=+b.dataset.i;start()}); }
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{plat=b.dataset.p;ti=0;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));tasks();start()});
+$('back').onclick=()=>{if(hist.length){const p=hist.pop();show(p,false)}};
+$('restart').onclick=start;
+$('next').onclick=()=>{if(ti<T[plat].length-1){ti++;start()}else if(plat==='app'){document.querySelector('.tabs button[data-p=msg]').click()}else{ti=0;start()}};
+$('hints').onchange=e=>$('phone').classList.toggle('hints',e.target.checked);
+tasks();start();
+})();
+</script>
+</body>
+</html>
